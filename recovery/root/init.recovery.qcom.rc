@@ -3,22 +3,17 @@
 #
 
 on early-init
-    # Insert Motorola touch and sensor DLKM modules
-    insmod /vendor/lib/modules/mmi_info.ko
-    insmod /vendor/lib/modules/mmi_relay.ko
-    insmod /vendor/lib/modules/mmi_annotate.ko
-    insmod /vendor/lib/modules/sensors_class.ko
-    insmod /vendor/lib/modules/touchscreen_mmi.ko
-    insmod /vendor/lib/modules/goodix_brl_mmi.ko
-    insmod /vendor/lib/modules/goodix_fod_mmi.ko
-    insmod /vendor/lib/modules/rbs_fod_mmi.ko
+    mkdir /firmware 0771 system system
 
 on init
+    write /sys/class/backlight/panel0-backlight/brightness 200
     setprop sys.usb.configfs 1
 
 on boot
-    # Execute recovery touch probe as fallback
-    exec u:r:recovery:s0 -- /system/bin/sh /system/bin/touch_probe.sh
+    setprop sys.usb.config adb
+    # Recovery first-stage modules are already loaded in dependency order.
+    # Retain the touch probe as a fallback if the panel appears later.
+    exec u:r:recovery:s0 -- /system/bin/sh /system/bin/touch_probe
 
     # Brightness permissions for OLED panel
     chmod 0660 /sys/class/backlight/panel0-backlight/brightness

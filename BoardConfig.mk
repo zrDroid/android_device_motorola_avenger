@@ -147,7 +147,7 @@ BOARD_ROOT_EXTRA_SYMLINKS := \
 # Dynamic Partitions
 -include vendor/lineage/config/BoardConfigReservedSize.mk
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
-BOARD_DTBOIMG_PARTITION_SIZE := 37748736
+BOARD_DTBOIMG_PARTITION_SIZE := 34603008
 BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 8388608
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 134217728
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 100663296
@@ -159,7 +159,8 @@ BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_SUPER_PARTITION_SIZE := 21474836480
+BOARD_SUPER_PARTITION_SIZE := 23622320128
+# Keep the existing smaller virtual-A/B budget; the GPT size is not a group budget.
 BOARD_MOT_DP_GROUP_PARTITION_LIST := product system system_ext vendor vendor_dlkm system_dlkm
 BOARD_SUPER_PARTITION_GROUPS := mot_dp_group
 BOARD_MOT_DP_GROUP_SIZE := 21470642176
@@ -180,8 +181,8 @@ TARGET_SYSTEM_EXT_PROP += $(DEVICE_PATH)/system_ext.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
 # Recovery
-# Marvel has a dedicated recovery partition.  Keep the matching prebuilt
-# kernel in recovery.img so the bootloader can execute the recovery ramdisk.
+# Preserve the fork's dedicated recovery packaging with the matching kernel.
+# Stock recovery does not prove that the custom recovery requires a kernel.
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
@@ -231,9 +232,10 @@ ENABLE_VENDOR_RIL_SERVICE := true
 -include hardware/motorola/sepolicy/qti/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
-# Verified Boot (Motorola AVB)
+# Development AVB profile for an unlocked device (same convention as Motorola crDroid).
+# Build a ROM-owned vbmeta; do not reuse the stock signed parent.
 BOARD_AVB_ENABLE := true
-BOARD_AVB_ROLLBACK_INDEX := 1
+BOARD_AVB_ROLLBACK_INDEX := 9
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
 BOARD_AVB_VBMETA_SYSTEM := system system_ext product
 BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
@@ -258,8 +260,16 @@ WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 
-# Security Patch
-VENDOR_SECURITY_PATCH := 2026-03-01
+# Security patches of the pinned boot input and RETEU vendor baseline
+BOOT_SECURITY_PATCH := 2026-09-01
+VENDOR_SECURITY_PATCH := 2026-09-01
 
 # Inherit proprietary vendor configs
 -include vendor/motorola/marvel/BoardConfigVendor.mk
+
+
+# Keep vendor and DLKM hashtree descriptors in the ROM parent, not a chained
+# vendor footer. The current vendor fork supplies a test key but no rollback
+# location/index for an independent vendor chain. Keep its non-key footer args.
+BOARD_AVB_VENDOR_KEY_PATH :=
+BOARD_AVB_VENDOR_ALGORITHM :=

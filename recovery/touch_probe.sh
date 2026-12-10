@@ -17,7 +17,7 @@ modprobe novatek_touch 2>/dev/null || true
 modprobe synaptics_tcm2 2>/dev/null || true
 
 # Probe touch driver modules by direct path lookup
-MODULE_DIRS="/vendor/lib/modules /vendor_dlkm/lib/modules /system/lib/modules /system_dlkm/lib/modules /vendor/lib/modules/1.1"
+MODULE_DIRS="/lib/modules /vendor/lib/modules /vendor_dlkm/lib/modules /system/lib/modules /system_dlkm/lib/modules /vendor/lib/modules/1.1"
 
 for dir in $MODULE_DIRS; do
     if [ -d "$dir" ]; then
