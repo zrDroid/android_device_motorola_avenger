@@ -6,17 +6,17 @@
 DEVICE_PATH := device/motorola/marvel
 
 # Build
+# The audited OEM vendor tree still stages raw ELF payloads through CopyFiles.
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
-BUILD_BROKEN_MISSING_REQUIRED_MODULES := true
-BUILD_BROKEN_DUP_RULES := true
-BUILD_BROKEN_PREBUILT_ELF_FILES := true
-BUILD_BROKEN_TREBLE_SYSPROP_NEVERALLOW := true
-BUILD_BROKEN_VENDOR_PROPERTY_NAMESPACE := true
 TARGET_USES_VULKAN := true
 TARGET_DISABLE_VIBRATOR := true
 
-# Board API Level
-BOARD_API_LEVEL_PROP_OVERRIDE := 202404
+# RETEU runs a frozen API-34 vendor with an API-36 product. On this
+# unlocked userdebug review build, present the measured current board API too.
+# AOSP deliberately prohibits using this test override for release builds.
+ifeq ($(TARGET_BUILD_VARIANT),userdebug)
+BOARD_API_LEVEL_PROP_OVERRIDE := 34
+endif
 
 # A/B & Virtual A/B
 AB_OTA_UPDATER := true
@@ -41,7 +41,7 @@ TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-2a-dotprod
 TARGET_CPU_ABI := arm64-v8a
 TARGET_CPU_VARIANT := generic
-TARGET_CPU_VARIANT_RUNTIME := oryon
+TARGET_CPU_VARIANT_RUNTIME := kryo300
 
 # Audio
 # Using prebuilt audio HAL from vendor partition
@@ -61,7 +61,7 @@ TARGET_CPU_VARIANT_RUNTIME := oryon
 
 # Bootloader & Assert Devices
 TARGET_BOOTLOADER_BOARD_NAME := marvel
-TARGET_OTA_ASSERT_DEVICE := marvel,marvel_g,XT2605,XT2605-1,XT2605-2,XT2605-3,XT2605-4
+TARGET_OTA_ASSERT_DEVICE := marvel,marvel_g,XT2605-2
 TARGET_NO_BOOTLOADER := true
 
 # Display (1220 x 2712 @ 144Hz)
@@ -224,11 +224,9 @@ BOOT_KERNEL_MODULES := $(MARVEL_RETEU_RECOVERY_LOAD)
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true
 
-# SELinux
--include device/qcom/sepolicy_vndr/SEPolicy.mk
--include device/evolution/sepolicy/libperfmgr/sepolicy.mk
-# Note: device/lineage/sepolicy is redundant when building Evolution X
--include hardware/motorola/sepolicy/qti/SEPolicy.mk
+# Generate enforcing policy from the crDroid/QTI Volcano and Motorola sources.
+include device/qcom/sepolicy_vndr/SEPolicy.mk
+include hardware/motorola/sepolicy/qti/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
 # Development AVB profile for an unlocked device (same convention as Motorola crDroid).
@@ -256,7 +254,6 @@ WIFI_DRIVER_STATE_ON := "ON"
 WIFI_FEATURE_HOSTAPD_11AX := true
 WIFI_HIDL_FEATURE_AWARE := true
 WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
-WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 
 # Security patches of the pinned boot input and RETEU vendor baseline
@@ -264,7 +261,7 @@ BOOT_SECURITY_PATCH := 2026-09-01
 VENDOR_SECURITY_PATCH := 2026-09-01
 
 # Inherit proprietary vendor configs
--include vendor/motorola/marvel/BoardConfigVendor.mk
+include vendor/motorola/marvel/BoardConfigVendor.mk
 
 
 # Keep vendor and DLKM hashtree descriptors in the ROM parent, not a chained

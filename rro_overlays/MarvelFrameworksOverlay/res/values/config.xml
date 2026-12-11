@@ -18,28 +18,10 @@
     <!-- Indicate whether the display cutout region is at the top of the display -->
     <bool name="config_fillMainBuiltInDisplayCutout">true</bool>
 
-    <!-- Whether device has physical in-display fingerprint sensor -->
-    <bool name="config_supportsInDisplayFingerprint">true</bool>
-
-    <!-- Whether device has under-display fingerprint sensor (UDFPS) -->
-    <bool name="config_supportsUdfps">true</bool>
-
     <!-- UDFPS optical sensor coordinates: center X (610), center Y (2440), radius (102) for 1220x2712 panel -->
     <integer-array name="config_udfps_sensor_props">
         <item>610</item>
         <item>2440</item>
         <item>102</item>
     </integer-array>
-
-    <!-- Power profile battery capacity in mAh (7,000 mAh) -->
-    <integer name="config_batteryCapacity">7000</integer>
-
-    <!-- Flag indicating whether the device supports 5G Standalone (SA) and Non-Standalone (NSA) -->
-    <bool name="config_5g_supported">true</bool>
-
-    <!-- Whether the device supports Smart Charging / TurboPower -->
-    <bool name="config_smartChargingAvailable">true</bool>
-
-    <!-- Whether the device supports edge lighting pulse on notification for curved screen -->
-    <bool name="config_edgeLightSupported">true</bool>
 </resources>
