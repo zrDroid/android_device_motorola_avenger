@@ -71,18 +71,22 @@ TARGET_SCREEN_DENSITY := 440
 BOARD_INIT_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
 
-# DTB / DTBO
-BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt
-BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
-
 # Filesystem Config
 TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
 
 # GPS
 BOARD_VENDOR_QCOM_GPS_LOC_API_HARDWARE := default
 
-# Kernel (Prebuilt GKI 6.1)
+# Kernel (RETEU A171WEH.36-31 prebuilt GKI and matching DT)
+MARVEL_RETEU := $(DEVICE_PATH)/prebuilt/reteu-a171weh.36-31
+MARVEL_RETEU_EARLY := $(MARVEL_RETEU)/vendor_boot
+MARVEL_RETEU_INPUTS := $(addprefix $(MARVEL_RETEU)/, \
+    .verified kernel dtb/marvel.dtb dtbo.img vendor_dlkm.img system_dlkm.img \
+    vendor_boot/modules.load vendor_boot/modules.load.recovery vendor_boot/modules.blocklist)
+ifneq ($(filter-out $(wildcard $(MARVEL_RETEU_INPUTS)),$(MARVEL_RETEU_INPUTS)),)
+$(error Missing RETEU boot assets. Run python3 $(DEVICE_PATH)/tools/prepare-reteu.py <stock CFC zip>)
+endif
+
 BOARD_BOOT_HEADER_VERSION := 4
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 4096
@@ -90,20 +94,19 @@ BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 BOARD_RAMDISK_USE_LZ4 := true
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 TARGET_KERNEL_VERSION := 6.1
-TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
+TARGET_PREBUILT_KERNEL := $(MARVEL_RETEU)/kernel
+# Existing source-HAL header input is out of scope for the boot phase.
 TARGET_PREBUILT_KERNEL_HEADERS := $(DEVICE_PATH)/prebuilt/kernel-headers.tar.gz
-BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/dtb
-BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
-# TARGET_KERNEL_SOURCE := kernel/motorola/sm7750
-# TARGET_KERNEL_CONFIG := gki_defconfig vendor/ext_config/moto-pineapple-marvel.config
-# BOARD_KERNEL_IMAGE_NAME := Image
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+BOARD_PREBUILT_DTBIMAGE_DIR := $(MARVEL_RETEU)/dtb
+BOARD_PREBUILT_DTBOIMAGE := $(MARVEL_RETEU)/dtbo.img
 
+# Stock vendor_boot cmdline; mkbootimg supplies its bootconfig token.
 BOARD_KERNEL_CMDLINE += \
     video=vfb:640x400,bpp=32,memsize=3072000 \
     nosoftlockup \
-    console=ttynull \
-    qcom_geni_serial.con_enabled=0 \
     pstore.compress=none \
+    page_pinner=on \
     printk.devkmsg=on \
     mem.enable_mglru=1 \
     firmware_class.path=/vendor/firmware_mnt/image
@@ -113,36 +116,27 @@ BOARD_BOOTCONFIG += \
     androidboot.memcg=1 \
     androidboot.usbcontroller=a600000.dwc3 \
     androidboot.load_modules_parallel=true \
-    androidboot.hypervisor.protected_vm.supported=true \
+    androidboot.hypervisor.protected_vm.supported=false \
     androidboot.vendor.qspa=true \
-    androidboot.adb_early=1 \
-    androidboot.init_fatal_panic=true \
-    androidboot.serialconsole=0
+    androidboot.console=0
 
-# Kernel Modules
-BOARD_VENDOR_KERNEL_MODULES := $(wildcard $(DEVICE_PATH)/modules/vendor_dlkm/*.ko)
-BOARD_SYSTEM_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load.system_dlkm 2>/dev/null))
-BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load 2>/dev/null))
-BOARD_SYSTEM_KERNEL_MODULES_BLOCKLIST_FILE := $(DEVICE_PATH)/modules.systemdlkm_blocklist
-BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(DEVICE_PATH)/modules.blocklist
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(DEVICE_PATH)/modules/vendor_boot/*.ko)
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
-    $(DEVICE_PATH)/modules/vendor_dlkm/sensors_class.ko \
-    $(DEVICE_PATH)/modules/vendor_dlkm/mmi_relay.ko \
-    $(DEVICE_PATH)/modules/vendor_dlkm/touchscreen_mmi.ko \
-    $(DEVICE_PATH)/modules/vendor_dlkm/mmi_annotate.ko \
-    $(DEVICE_PATH)/modules/vendor_dlkm/mmi_info.ko \
-    $(DEVICE_PATH)/modules/vendor_dlkm/goodix_brl_mmi.ko
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load.vendor_boot 2>/dev/null))
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE)
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load.recovery 2>/dev/null))
-BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
-SYSTEM_KERNEL_MODULES := $(BOARD_SYSTEM_KERNEL_MODULES_LOAD)
+# Stock order and blocklist; AOSP regenerates dep/alias/softdep metadata.
+MARVEL_RETEU_EARLY_MODULES := $(sort $(wildcard $(MARVEL_RETEU_EARLY)/*.ko))
+ifneq ($(words $(MARVEL_RETEU_EARLY_MODULES)),294)
+$(error RETEU vendor boot requires exactly 294 modules; rerun prepare-reteu.py)
+endif
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(MARVEL_RETEU_EARLY)/modules.load))
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(MARVEL_RETEU_EARLY)/modules.blocklist
+MARVEL_RETEU_RECOVERY_LOAD := $(strip $(shell cat $(MARVEL_RETEU_EARLY)/modules.load.recovery))
+
+# Preserve vendor/system DLKM trees, load metadata, signatures and AVB descriptors.
+BOARD_PREBUILT_VENDOR_DLKMIMAGE := $(MARVEL_RETEU)/vendor_dlkm.img
+BOARD_PREBUILT_SYSTEM_DLKMIMAGE := $(MARVEL_RETEU)/system_dlkm.img
 
 # Metadata
 BOARD_USES_METADATA_PARTITION := true
 
-# Platform (Qualcomm SM7750 / SM7635)
+# Platform (Qualcomm Volcano)
 BOARD_USES_QCOM_HARDWARE := true
 TARGET_BOARD_PLATFORM := volcano
 
@@ -152,7 +146,7 @@ BOARD_ROOT_EXTRA_SYMLINKS := \
 # Dynamic Partitions
 -include vendor/lineage/config/BoardConfigReservedSize.mk
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
-BOARD_DTBOIMG_PARTITION_SIZE := 37748736
+BOARD_DTBOIMG_PARTITION_SIZE := 34603008
 BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 8388608
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 134217728
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 100663296
@@ -163,8 +157,9 @@ BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_SUPER_PARTITION_SIZE := 21474836480
+BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_SUPER_PARTITION_SIZE := 23622320128
+# Keep the existing smaller virtual-A/B budget; the GPT size is not a group budget.
 BOARD_MOT_DP_GROUP_PARTITION_LIST := product system system_ext vendor vendor_dlkm system_dlkm
 BOARD_SUPER_PARTITION_GROUPS := mot_dp_group
 BOARD_MOT_DP_GROUP_SIZE := 21470642176
@@ -185,8 +180,8 @@ TARGET_SYSTEM_EXT_PROP += $(DEVICE_PATH)/system_ext.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
 # Recovery
-# Marvel has a dedicated recovery partition.  Keep the matching prebuilt
-# kernel in recovery.img so the bootloader can execute the recovery ramdisk.
+# Dedicated A/B recovery, as on RETEU: take the GKI from boot.
+BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
@@ -212,17 +207,19 @@ TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_USE_FSCRYPT_POLICY := 2
 
-# Recovery Touchscreen & Input Modules
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += \
-    mmi_info.ko \
-    mmi_relay.ko \
-    mmi_annotate.ko \
-    mmi_stow.ko \
-    sensors_class.ko \
-    touchscreen_mmi.ko \
-    goodix_brl_mmi.ko \
-    goodix_fod_mmi.ko \
-    rbs_fod_mmi.ko
+# The bootloader prepends recovery before vendor_boot. Keep one owner of
+# /lib/modules and its metadata; a second copy in recovery can be overwritten.
+# The additional touch/input modules are selected only by modules.load.recovery.
+MARVEL_RECOVERY_LOAD := mmi_annotate.ko mmi_info.ko mmi_relay.ko mmi_stow.ko \
+    sensors_class.ko touchscreen_mmi.ko goodix_brl_mmi.ko goodix_fod_mmi.ko rbs_fod_mmi.ko
+MARVEL_RECOVERY_MODULES := $(addprefix $(MARVEL_RETEU)/recovery/,$(MARVEL_RECOVERY_LOAD))
+ifneq ($(filter-out $(wildcard $(MARVEL_RECOVERY_MODULES)),$(MARVEL_RECOVERY_MODULES)),)
+$(error Missing RETEU recovery modules; rerun prepare-reteu.py)
+endif
+BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(MARVEL_RETEU_EARLY_MODULES) $(MARVEL_RECOVERY_MODULES)
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(MARVEL_RETEU_RECOVERY_LOAD) $(MARVEL_RECOVERY_LOAD)
+BOOT_KERNEL_MODULES := $(MARVEL_RETEU_RECOVERY_LOAD)
 
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true
@@ -234,9 +231,10 @@ ENABLE_VENDOR_RIL_SERVICE := true
 -include hardware/motorola/sepolicy/qti/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
-# Verified Boot (Motorola AVB)
+# Development AVB profile for an unlocked device (same convention as Motorola crDroid).
+# Build a ROM-owned vbmeta; do not reuse the stock signed parent.
 BOARD_AVB_ENABLE := true
-BOARD_AVB_ROLLBACK_INDEX := 1
+BOARD_AVB_ROLLBACK_INDEX := 9
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
 BOARD_AVB_VBMETA_SYSTEM := system system_ext product
 BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
@@ -261,8 +259,16 @@ WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 
-# Security Patch
-VENDOR_SECURITY_PATCH := 2026-03-01
+# Security patches of the pinned boot input and RETEU vendor baseline
+BOOT_SECURITY_PATCH := 2026-09-01
+VENDOR_SECURITY_PATCH := 2026-09-01
 
 # Inherit proprietary vendor configs
 -include vendor/motorola/marvel/BoardConfigVendor.mk
+
+
+# Keep vendor and DLKM hashtree descriptors in the ROM parent, not a chained
+# vendor footer. The current vendor fork supplies a test key but no rollback
+# location/index for an independent vendor chain. Keep its non-key footer args.
+BOARD_AVB_VENDOR_KEY_PATH :=
+BOARD_AVB_VENDOR_ALGORITHM :=

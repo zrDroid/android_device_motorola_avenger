@@ -1,10 +1,5 @@
 [
   {
-    "repository": "android_kernel_motorola_sm7750",
-    "target_path": "kernel/motorola/sm7750",
-    "branch": "android-16"
-  },
-  {
     "repository": "android_vendor_motorola_marvel",
     "target_path": "vendor/motorola/marvel",
     "branch": "android-16"
