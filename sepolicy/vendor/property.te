@@ -1,0 +1,3 @@
+# The RETEU hardware SKU selector exports this single boot-named property
+# from vhw.xml; it is not owned by the bootloader property namespace.
+vendor_restricted_prop(vendor_marvel_strongbox_support_prop)
