@@ -1,0 +1,2 @@
+# The stock init.oem.hw.sh exports the verified SKU-derived StrongBox choice.
+set_prop(vendor_init_hw, vendor_marvel_strongbox_support_prop)

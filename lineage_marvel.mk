@@ -6,14 +6,16 @@
 TARGET_DISABLE_EPPE := true
 
 # Inherit from those products. Most specific first.
-$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
-# Inherit from LineageOS product configuration
-$(call inherit-product-if-exists, vendor/lineage/config/common_full_phone.mk)
+# Inherit from crDroid (installed at vendor/lineage).
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 # Inherit from device configuration
 $(call inherit-product, device/motorola/marvel/device.mk)
+
+IS_PHONE := true
 
 # Product metadata
 PRODUCT_NAME := lineage_marvel
@@ -22,5 +24,3 @@ PRODUCT_BRAND := motorola
 PRODUCT_MODEL := motorola edge 70 fusion
 PRODUCT_MANUFACTURER := motorola
 PRODUCT_GMS_CLIENTID_BASE := android-motorola
-
-# Build fingerprint and description

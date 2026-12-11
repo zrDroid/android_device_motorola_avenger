@@ -1,3 +1,5 @@
+> **crDroid 17.0 review branch:** see [the RETEU bring-up guide](docs/crdroid-17.0-bringup.md) and its local manifest. The OrangeFox text below is historical; it is not a build or installation guide for this branch.
+
 # OrangeFox Recovery Project Device Tree for Motorola Edge 70 Fusion (`marvel`)
 
 <p align="center">

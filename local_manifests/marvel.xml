@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Local manifest for crDroid 17.0, XT2605-2 RETEU A171WEH.36-31. -->
+<manifest>
+  <remote name="zrdroid-marvel-github" fetch="https://github.com/" />
+  <project name="zrDroid/android_device_motorola_avenger" path="device/motorola/marvel"
+           remote="zrdroid-marvel-github" revision="refs/heads/crdroid-17.0-bringup" />
+  <project name="zrDroid/android_vendor_motorola_avenger" path="vendor/motorola/marvel"
+           remote="zrdroid-marvel-github" revision="5e1810e762f36b62835c516a9ac5527f104d4851"
+           upstream="refs/heads/crdroid-17.0-bringup" />
+  <project name="LineageOS/android_hardware_motorola" path="hardware/motorola"
+           remote="zrdroid-marvel-github" revision="4fcb1704f4c7fbec704a16386c6f4dfc7c1583fa"
+           upstream="refs/heads/lineage-24.0" />
+
+  <!-- Keep upstream paths, manifest groups and linkfiles; pin the source inputs
+       reviewed for the RETEU boot/policy/packaging contract. -->
+  <extend-project name="crdroidandroid/android_bootable_recovery" path="bootable/recovery"
+                  revision="497e86a601bd78409a6ab6bc7cea1b17d5bfde4a" upstream="refs/heads/17.0" />
+  <extend-project name="crdroidandroid/android_build" path="build/make"
+                  revision="7e64a10addedeafe99bb2d7563fdcd042c485243" upstream="refs/heads/17.0" />
+  <extend-project name="crdroidandroid/android_build_soong" path="build/soong"
+                  revision="a30ba97c8a46501e96e88e2943854507cf17de51" upstream="refs/heads/17.0" />
+  <extend-project name="crdroidandroid/android_vendor_crdroid" path="vendor/lineage"
+                  revision="6605a6871760c93f2a206db41fe3a9900ab9ca68" upstream="refs/heads/17.0" />
+  <extend-project name="crdroidandroid/android_frameworks_base" path="frameworks/base"
+                  revision="e306d2f817f4954c046f2f22491edf056dac5259" upstream="refs/heads/17.0" />
+  <extend-project name="crdroidandroid/android_frameworks_native" path="frameworks/native"
+                  revision="5a58b206d94893f410555242fca1a391f942f098" upstream="refs/heads/17.0" />
+  <extend-project name="crdroidandroid/android_system_sepolicy" path="system/sepolicy"
+                  revision="96cb3333cc4ff6f5a3811c8c84a0baca6a03cdb2" upstream="refs/heads/17.0" />
+  <extend-project name="crdroidandroid/android_device_crdroid_sepolicy" path="device/lineage/sepolicy"
+                  revision="92acde1690c3fada59800804c97d5a8da722baa7" upstream="refs/heads/17.0" />
+  <extend-project name="LineageOS/android_hardware_qcom-caf_common" path="hardware/qcom-caf/common"
+                  revision="9ef87ff96333c013cd9376e43477685397e926f6" upstream="refs/heads/lineage-24.0" />
+  <extend-project name="LineageOS/android_device_qcom_sepolicy" path="device/qcom/sepolicy"
+                  revision="a8385f33b31aac5ba7f001413f4d67c7c9bf632e" upstream="refs/heads/lineage-24.0" />
+  <extend-project name="LineageOS/android_device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/sm8650"
+                  revision="d2c4e54d56fe2d78de8c023ef70ba78da1ec7899" upstream="refs/heads/lineage-24.0-caf-sm8650" />
+  <extend-project name="LineageOS/android_hardware_qcom_bootctrl" path="hardware/qcom-caf/bootctrl"
+                  revision="25092672e644459db328b43fd1c7c57cbff65c91" upstream="refs/heads/lineage-24.0-caf" />
+  <extend-project name="LineageOS/android_vendor_qcom_opensource_healthd-ext" path="vendor/qcom/opensource/healthd-ext"
+                  revision="ce14ba6b64268846c0aea9d50ecd2db2d70ec843" upstream="refs/heads/lineage-24.0" />
+  <extend-project name="LineageOS/android_vendor_codeaurora_telephony" path="vendor/codeaurora/telephony"
+                  revision="d7cc05840b4ff02790742a8e71196479a2bdf671" upstream="refs/heads/lineage-24.0" />
+</manifest>

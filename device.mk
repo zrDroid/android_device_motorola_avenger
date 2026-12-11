@@ -14,7 +14,13 @@ PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := 440dpi
 PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
 
-PRODUCT_SHIPPING_API_LEVEL := 34
+# RETEU launches with Product API 36; its vendor ABI is a separate contract.
+PRODUCT_SHIPPING_API_LEVEL := 36
+BOARD_SHIPPING_API_LEVEL := 34
+# Match the pinned 4 KiB stock kernel and vendor ELF segment alignment.
+PRODUCT_MAX_PAGE_SIZE_SUPPORTED := 4096
+# The Motorola vendor binaries use the frozen Android 14 VNDK.
+PRODUCT_EXTRA_VNDK_VERSIONS += 34
 PRODUCT_CHARACTERISTICS := nosdcard
 
 # Inherit device common definitions
@@ -29,10 +35,6 @@ PRODUCT_COPY_FILES += \
 
 # Runtime Resource Overlays (RRO) & Framework Packages
 PRODUCT_PACKAGES += \
-    moto-framework \
-    moto-res \
-    marvel-udfps-hbm \
-    RefreshRateDefaults \
     MarvelFrameworksOverlay \
     MarvelSystemUIOverlay
 
@@ -43,20 +45,5 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/keylayout/gpio-keys.kl:$(TARGET_COPY_OUT_SYSTEM)/usr/keylayout/gpio-keys.kl
 
-# SurfaceFlinger Display & Touch Boost Properties
-# Note: ro.surface_flinger.* props are defined in vendor.prop; only build-time overrides here
-PRODUCT_VENDOR_PROPERTIES += \
-    ro.surface_flinger.touch_boost_across_groups=true \
-    ro.surface_flinger.touch_boost_refresh_rate=90 \
-    ro.surface_flinger.set_idle_timer_ms=1100
-
-# Motorola Camera Extensions & Multi-Lens Whitelist
-PRODUCT_PRODUCT_PROPERTIES += \
-    vendor.camera.aux.packagelist=com.motorola.camera5,com.motorola.camera4,com.motorola.cameraone,com.motorola.camera2 \
-    persist.vendor.camera.privapp.list=com.motorola.camera5,com.motorola.camera4
-
-PRODUCT_PACKAGES += \
-    com.motorola.camera.extensions
-
 # Inherit proprietary blobs from vendor tree
-$(call inherit-product-if-exists, vendor/motorola/marvel/marvel-vendor.mk)
+$(call inherit-product, vendor/motorola/marvel/marvel-vendor.mk)

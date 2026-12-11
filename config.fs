@@ -73,6 +73,9 @@ value:5120
 [AID_VENDOR_PROD_PERSIST]
 value:5121
 
+[AID_VENDOR_APUSYS]
+value:5200
+
 [vendor/bin/hw/android.hardware.security.keymint-service.strongbox-nxp]
 mode: 0755
 user: AID_VENDOR_NXP_STRONGBOX
@@ -95,7 +98,7 @@ caps: SYS_ADMIN SYS_NICE WAKE_ALARM
 mode: 0755
 user: AID_VENDOR_THALES_STRONGBOX
 group: AID_SYSTEM
-caps: SYS_ADMIN SYS_NICE
+caps: SYS_ADMIN SYS_NICE WAKE_ALARM BLOCK_SUSPEND
 
 [vendor/bin/hw/android.hardware.weaver-service.thales]
 mode: 0755
@@ -275,7 +278,7 @@ caps: NET_ADMIN
 mode: 0755
 user:  AID_GPS
 group: AID_GPS
-caps: 0
+caps: NET_BIND_SERVICE WAKE_ALARM BLOCK_SUSPEND
 
 [vendor/bin/sensors.qti]
 mode: 0755
