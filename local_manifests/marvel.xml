@@ -13,6 +13,8 @@
 
   <!-- Keep upstream paths, manifest groups and linkfiles; pin the source inputs
        reviewed for the RETEU boot/policy/packaging contract. -->
+  <extend-project name="crdroidandroid/android_bootable_recovery" path="bootable/recovery"
+                  revision="497e86a601bd78409a6ab6bc7cea1b17d5bfde4a" upstream="refs/heads/17.0" />
   <extend-project name="crdroidandroid/android_build" path="build/make"
                   revision="7e64a10addedeafe99bb2d7563fdcd042c485243" upstream="refs/heads/17.0" />
   <extend-project name="crdroidandroid/android_build_soong" path="build/soong"

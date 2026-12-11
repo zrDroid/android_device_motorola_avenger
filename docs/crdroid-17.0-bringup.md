@@ -80,7 +80,8 @@ builder image has Python and erofs-utils; its hook copy is refreshed at startup.
 
 ## What this profile selects
 
-- `lineage_marvel` inherits crDroid from `vendor/lineage`. Product launch 36
+- `lineage_marvel` inherits the ARM64-only product and crDroid from
+  `vendor/lineage`. Product launch 36
   (not 34), frozen Board First API 34, FCM 8, VNDK 34 and 4 KiB executable
   alignment are separate contracts. For the explicitly non-release userdebug
   build, use AOSP's test property override to expose the **measured** current
@@ -102,8 +103,7 @@ builder image has Python and erofs-utils; its hook copy is refreshed at startup.
   permissive mode, generic property waivers, or unrelated allow additions.
   The OEM StrongBox selector has one exact boolean property label and its verified
   writer; this does not force the feature on any SKU. Stock FOD selection remains.
-  The private donor HBM bridge and ROM patches are
-  **not installed**; optical HBM/enrollment still require verification.
+  The private EvoX HBM bridge and its interface/SystemUI patches are removed; optical HBM/enrollment still require verification.
 - Both DLKM images are mounted first stage. Android init imports
   `init.qcom.rc -> init.target.rc -> init.qti.kernel.rc`; the retained OEM
   shell path loads system then vendor DLKM and has an actual
@@ -115,6 +115,21 @@ builder image has Python and erofs-utils; its hook copy is refreshed at startup.
 - No new global bypasses. The existing raw ELF CopyFiles allowance is still
   necessary for the unpacked OEM vendor payload. The bring-up does not globally
   waive duplicate rules, missing modules, ELF dependency checks or SELinux checks.
+
+## Recovery USB
+
+Use the standard crDroid recovery, not TWRP or OrangeFox. The only device init
+hook selects configfs, exports the UDC named by the bootconfig, switches DWC3
+to peripheral mode and waits briefly for the UDC before the generic `fs`
+trigger. The controller actions match the `init.recovery.qcom.rc` unpacked
+from RETEU A171WEH.36-31 `recovery.img` (SHA-256
+`448034f54ba617dc735c91baf36c1277c30f81fe8b4cd259a3c1bc53d4b92319`) and the
+[recovery reference controller hook](https://github.com/shripad-jyothinath/device_motorola_marvel-recovery/blob/e03a10c8ac7bb1ac04bb11696587d78b8f5ab06d/recovery/root/init.recovery.usb.rc#L46-L50).
+The [standard crDroid recovery init](https://github.com/crdroidandroid/android_bootable_recovery/blob/497e86a601bd78409a6ab6bc7cea1b17d5bfde4a/etc/init.rc)
+owns gadget configuration, IDs, ADB/sideload and fastbootd. No gadget override,
+MTP, forced ADB mode or recovery touch shell fallback is installed. Phase 3A's
+kernel, module lists, blocklists and recovery layout are unchanged. USB and
+touch are not verified until tested on the handset.
 
 ## Verification and release gates
 

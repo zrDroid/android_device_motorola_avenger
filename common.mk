@@ -34,10 +34,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.boot-service.qti.recovery
 
-# Dedicated recovery has its own init and touch fallback; keep standard ADB auth.
+# The standard recovery init imports this controller-only device hook.
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/recovery/root/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc \
-    $(LOCAL_PATH)/recovery/touch_probe.sh:$(TARGET_COPY_OUT_RECOVERY)/root/system/bin/touch_probe
+    $(LOCAL_PATH)/recovery/root/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc
 
 # Keep the RETEU normal-mode HAL binaries, their configuration, and VINTF/RC
 # together. Avoid selecting CAF replacements for the same provider.
