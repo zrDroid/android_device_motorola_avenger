@@ -121,14 +121,13 @@ BOARD_BOOTCONFIG += \
     androidboot.console=0
 
 # Stock order and blocklist; AOSP regenerates dep/alias/softdep metadata.
-BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(sort $(wildcard $(MARVEL_RETEU_EARLY)/*.ko))
-ifneq ($(words $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES)),294)
+MARVEL_RETEU_EARLY_MODULES := $(sort $(wildcard $(MARVEL_RETEU_EARLY)/*.ko))
+ifneq ($(words $(MARVEL_RETEU_EARLY_MODULES)),294)
 $(error RETEU vendor boot requires exactly 294 modules; rerun prepare-reteu.py)
 endif
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(MARVEL_RETEU_EARLY)/modules.load))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(MARVEL_RETEU_EARLY)/modules.blocklist
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(MARVEL_RETEU_EARLY)/modules.load.recovery))
+MARVEL_RETEU_RECOVERY_LOAD := $(strip $(shell cat $(MARVEL_RETEU_EARLY)/modules.load.recovery))
 
 # Preserve vendor/system DLKM trees, load metadata, signatures and AVB descriptors.
 BOARD_PREBUILT_VENDOR_DLKMIMAGE := $(MARVEL_RETEU)/vendor_dlkm.img
@@ -181,8 +180,8 @@ TARGET_SYSTEM_EXT_PROP += $(DEVICE_PATH)/system_ext.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
 # Recovery
-# Preserve the fork's dedicated recovery packaging with the matching kernel.
-# Stock recovery does not prove that the custom recovery requires a kernel.
+# Dedicated A/B recovery, as on RETEU: take the GKI from boot.
+BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
@@ -208,19 +207,19 @@ TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_USE_FSCRYPT_POLICY := 2
 
-# Keep the existing touch/input support in dedicated recovery, not normal boot.
-# Include the stock recovery closure, so the touch modules can resolve early deps.
+# The bootloader prepends recovery before vendor_boot. Keep one owner of
+# /lib/modules and its metadata; a second copy in recovery can be overwritten.
+# The additional touch/input modules are selected only by modules.load.recovery.
 MARVEL_RECOVERY_LOAD := mmi_annotate.ko mmi_info.ko mmi_relay.ko mmi_stow.ko \
     sensors_class.ko touchscreen_mmi.ko goodix_brl_mmi.ko goodix_fod_mmi.ko rbs_fod_mmi.ko
 MARVEL_RECOVERY_MODULES := $(addprefix $(MARVEL_RETEU)/recovery/,$(MARVEL_RECOVERY_LOAD))
 ifneq ($(filter-out $(wildcard $(MARVEL_RECOVERY_MODULES)),$(MARVEL_RECOVERY_MODULES)),)
 $(error Missing RETEU recovery modules; rerun prepare-reteu.py)
 endif
-BOARD_DO_NOT_STRIP_RECOVERY_MODULES := true
-BOARD_RECOVERY_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES) $(MARVEL_RECOVERY_MODULES)
-BOARD_RECOVERY_KERNEL_MODULES_LOAD := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD) $(MARVEL_RECOVERY_LOAD)
-BOARD_RECOVERY_KERNEL_MODULES_BLOCKLIST_FILE := $(MARVEL_RETEU_EARLY)/modules.blocklist
-BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
+BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(MARVEL_RETEU_EARLY_MODULES) $(MARVEL_RECOVERY_MODULES)
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(MARVEL_RETEU_RECOVERY_LOAD) $(MARVEL_RECOVERY_LOAD)
+BOOT_KERNEL_MODULES := $(MARVEL_RETEU_RECOVERY_LOAD)
 
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true

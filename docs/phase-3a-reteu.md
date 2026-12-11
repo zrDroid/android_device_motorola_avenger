@@ -43,16 +43,21 @@ checkout is required.
   standard boot, init_boot and vendor_boot generation, not stock boot images
   with old vbmeta. Bootconfig keeps the RETEU setup including protected VM off,
   with no normal-boot early ADB or fatal-panic override.
-- **Module ownership:** 294 unchanged vendor-ramdisk modules, ordered stock
-  109-module normal and 290-module recovery load lists, and the stock early
-  blocklist. crDroid uses its ordinary depmod rules; stripping is disabled for
-  these prebuilt modules. The 292 vendor and 60 system DLKM module files and all
-  their filesystem metadata, load lists, blocklists and footers stay intact
-  by copying the full, verified EROFS images. Do not mix with the old external
-  module tree or flatten the versioned system_dlkm directory. The dedicated
-  recovery also gets the nine previously intended touch/input modules with the
-  full early dependency closure; they are not added to normal-boot load or
-  package. Preserve the USB config, fastbootd and recovery touch fallback.
+- **Module ownership:** keep the 294 unchanged early modules, the ordered
+  109-module stock normal load list, and the stock early blocklist. The
+  dedicated A/B recovery excludes the kernel, as on RETEU and in
+  [AOSP's generic boot configuration](https://source.android.com/docs/core/architecture/partitions/generic-boot#option-2).
+  The device uses the GKI from boot and one early module tree from vendor_boot.
+  The original draft placed module metadata in both ramdisks; vendor_boot is
+  unpacked after recovery, so it could replace recovery's extended load list
+  and dependency metadata. Instead vendor_boot carries all 303 early modules
+  and one generated depmod closure. The nine touch/input modules are appended
+  only to the 290-module stock recovery load list, not the normal list. crDroid
+  uses its ordinary depmod rules with stripping disabled. Preserve the USB
+  config, fastbootd and recovery touch fallback. The 292 vendor and 60 system
+  DLKM module files and all their filesystem metadata, load lists, blocklists
+  and footers stay intact by copying the full verified EROFS images. Do not mix
+  with the old external module tree or flatten the versioned system_dlkm directory.
 - **Fstab/storage:** use the measured RETEU first-stage fstab, also selected by
   recovery. ODM is inside vendor, not a logical partition. F2FS metadata and
   wrapped-key FBE/metadata-encryption, ext4 modem mount, firmware mounts,
@@ -92,8 +97,10 @@ checkout is required.
   BoardConfig values). The missing-preparation guard failed closed.
 - Host depmod on the extracted unstripped early modules reproduced the normalized
   dependency list/order for all 294 files and the same 976 aliases and 15 softdep
-  records. The recovery touch module dependencies resolve within the 303-file
-  recovery set. The host check is not a boot or an AOSP target-files inspection.
+  records. The touch module dependencies resolve within the 303-file early
+  set. The follow-up verified the Make settings against a 294+9-module fixture
+  and checked Android 17 init's mode-specific list selection, without building
+  or unpacking generated images.
 - Both DLKM hashtrees verified offline. A local AVB metadata-only fixture imported
   both descriptors. Refooting only a temporary DTBO copy kept its 598,151-byte
   active container byte-identical and fit the measured 33 MiB partition.
@@ -115,9 +122,10 @@ checkout is required.
    HAL/API/policy differences are not fixed here.
 3. Verify eventual target-files: physical sizes, LP extents/snapshot budget,
    sole DTB, both prebuilt DLKM hashes in IMAGES/, new AVB parent/child descriptors,
-   and unpacked vendor_boot and recovery module hashes, metadata and load
-   lists. Check that the generated recovery actually loads its touch closure,
-   USB and fastbootd. Still no claim of runtime boot, FBE, OTA or hardware tests.
+   and unpacked recovery/vendor_boot composition: kernel-less recovery,
+   one early module tree in vendor_boot, 109 normal and 299 recovery entries,
+   unchanged blocklist and complete depmod closure. Check recovery touch, USB
+   and fastbootd. Still no claim of runtime boot, FBE, OTA or hardware tests.
 4. Production signing is a separate blocker: the pinned
    [sign_target_files_apks](https://github.com/crdroidandroid/android_build/blob/7e64a10addedeafe99bb2d7563fdcd042c485243/tools/releasetools/sign_target_files_apks.py#L740-L746)
    discards IMAGES/ before regenerating it, while the
