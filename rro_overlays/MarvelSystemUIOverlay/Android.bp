@@ -6,6 +6,10 @@
 
 runtime_resource_overlay {
     name: "MarvelSystemUIOverlay",
+    enabled: select(soong_config_variable("marvel", "use_reteu_prebuilts"), {
+        true: true,
+        default: false,
+    }),
     theme: "MarvelSystemUIOverlay",
     product_specific: true,
 }

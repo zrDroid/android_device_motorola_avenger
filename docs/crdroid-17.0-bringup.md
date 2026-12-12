@@ -44,6 +44,35 @@ userdebug, with release signing off. Keep `CLEAN_AFTER_BUILD=false` for a
 retained checkout. Record the actual revisions with
 `repo manifest -r -o /srv/marvel-build-revisions.xml` after sync.
 
+## Shared checkout: Marvel module isolation
+
+The Marvel product alone sets `marvel.use_reteu_prebuilts` through its
+inherited Vendor Makefile. All 102 install-capable Marvel Vendor Blueprint
+modules and the 11 Device GPS/overlay modules default to disabled when that
+switch is unset or false. The 16 preferred ELF replacements also retain
+empty source lists in that case, so they cannot replace unselected-product
+providers. The existing `TARGET_DEVICE` Make guards still own Make-side
+registration. Manifest fragments (including nested QSPA), Widevine, link
+targets and the enabled Marvel installation paths are unchanged.
+
+If a land build reached installation with the earlier Vendor pin and the
+output directory survived, sync both Marvel projects using the updated
+manifest, then run `m installclean` once with the same land build product
+(`Mi8937_4_19`), variant and `OUT_DIR` selected. Stop other builds first.
+Use a separate command invocation. If the builder already deleted that
+output directory, skip this step. This removes staging and packaged outputs,
+not source or ccache. Do not repair the polluted output by editing the land
+VINTF matrix or deleting a single fragment.
+
+For verification, check `m nothing` separately in each product from the same
+source checkout and inspect generated install rules by source path, not by
+filename alone. For land, check that none of the relevant install edges
+originates in the Marvel Device/Vendor directories and that its matching
+source providers remain selected. For Marvel, check all 83 symlinks, both
+VINTF inputs, Widevine and the expected ELF provider replacements. Run
+`m check-vintf-all` on clean land staging to exercise the failed check
+directly. These full-tree checks are distinct from Blueprint property tests.
+
 ## What this profile selects
 
 - `lineage_marvel` inherits the ARM64-only product and crDroid from
