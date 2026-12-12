@@ -20,63 +20,29 @@ profile, not an update, release-signing or installation guide.
 
 ## Builder inputs
 
-Use [local_manifests/marvel.xml](../local_manifests/marvel.xml) by itself in
-the marvel local manifest directory. The Android base manifest reviewed was
-`crdroidandroid/android@260320e7853137808b41580593b20e2f7ca14e07`.
-The overlay manifest adds the two marvel trees and Motorola hardware, and pins
-the reviewed build and policy projects **without replacing their linkfiles or
-groups**. Qualcomm's upstream picker supplies the SM8650 subtree for Volcano;
-that mapping does not change `TARGET_BOARD_PLATFORM=volcano`. No source kernel
-checkout, Evolution X patches, or common-source workarounds are needed for this
-profile. The legacy extraction scripts in this tree are historical, not how
-this pre-audited vendor tree is materialized. Do not regenerate the vendor tree
-from those scripts; they still have donor paths and are not an equivalent export.
+Use [local_manifests/marvel.xml](../local_manifests/marvel.xml) with the
+regular crDroid 17.0 manifest. It is additive to the regular land overlay
+in a common checkout; replace older Marvel XMLs instead of loading both.
+Do not restore the common Android source pins from the earlier review
+snapshot. Qualcomm's upstream picker supplies the SM8650 subtree for
+Volcano; no source kernel, Evolution X patches or global workaround is
+required.
 
-Use a separate builder source/local-manifest directory or otherwise isolate
-this run from land and its source-modifying userscripts. The image copies all XML
-files from its configured `LMANIFEST_DIR`; do not put land roomservice files
-in this directory. This profile starts vanilla (no GApps) and userdebug.
-The first development build is deliberately not release-signed.
+The paired RETEU kernel, DTB, DTBO, early modules and both complete DLKM
+images arrive with the pinned prebuilt project under
+`kernel/motorola/marvel-prebuilt/reteu-a171weh.36-31/`. Sync it before
+`breakfast`; no firmware extraction or Python userscript is needed for the
+build. See [the prebuilt verification and update steps](phase-3a-reteu.md#use-the-synced-reteu-boot-set).
+The legacy extraction scripts are not how the reviewed Vendor Draft is
+provided; do not regenerate that vendor tree from historical donor paths.
 
-```yaml
-environment:
-  BRANCH_NAME: "17.0"
-  DEVICE_LIST: "marvel"
-  BUILD_TYPE: "userdebug"
-  WITH_GMS: "false"
-  SIGN_BUILDS: "false"
-  SRC_DIR: "/srv/src-marvel"
-  LMANIFEST_DIR: "/srv/local_manifests-marvel"
-```
-
-With a builder checkout prepared manually, set `CALL_REPO_INIT=false` and
-`CALL_REPO_SYNC=false` for the first run if you want to keep those exact
-revisions. As the builder's ubuntu user, in that source root (e.g.
-`/srv/src-marvel/17_0`), initialize/sync without starting a build:
-
-```sh
-mkdir -p .repo/local_manifests
-cp /srv/local_manifests-marvel/marvel.xml .repo/local_manifests/
-repo init -u https://github.com/crdroidandroid/android.git \
-  -b 260320e7853137808b41580593b20e2f7ca14e07 -g default,-darwin --git-lfs
-repo sync --current-branch --fail-fast
-repo manifest -r -o /srv/marvel-first-build-revisions.xml
-```
-
-Then, in that same root, supply either a directory with the five named/verified
-boot inputs or the original RETEU CFC ZIP (see [Phase 3A](phase-3a-reteu.md)).
-When using a boot-input bundle, **extract it first**; it is not the OEM CFC ZIP.
-
-```sh
-python3 device/motorola/marvel/tools/prepare-reteu.py /srv/firmware/marvel-reteu-inputs
-python3 device/motorola/marvel/tools/prepare-reteu.py --verify
-```
-
-This step writes only the ignored `prebuilt/reteu-a171weh.36-31/` directory and
-fails closed on any mismatch. An existing builder `before.sh` can run these
-commands if preparation is automated, but it must run before breakfast;
-`pre-build.sh` is too late. Do not replace existing land hooks. The audited
-builder image has Python and erofs-utils; its hook copy is refreshed at startup.
+Use a separate, sequential builder invocation for `marvel` if its build
+variant, GApps or hooks differ from land's. Keep the shared source and
+manifest directories, but isolate device hooks and clean up their own
+source edits before switching. The first RETEU review profile is vanilla
+userdebug, with release signing off. Keep `CLEAN_AFTER_BUILD=false` for a
+retained checkout. Record the actual revisions with
+`repo manifest -r -o /srv/marvel-build-revisions.xml` after sync.
 
 ## What this profile selects
 

@@ -78,13 +78,13 @@ TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
 BOARD_VENDOR_QCOM_GPS_LOC_API_HARDWARE := default
 
 # Kernel (RETEU A171WEH.36-31 prebuilt GKI and matching DT)
-MARVEL_RETEU := $(DEVICE_PATH)/prebuilt/reteu-a171weh.36-31
+MARVEL_RETEU := kernel/motorola/marvel-prebuilt/reteu-a171weh.36-31
 MARVEL_RETEU_EARLY := $(MARVEL_RETEU)/vendor_boot
 MARVEL_RETEU_INPUTS := $(addprefix $(MARVEL_RETEU)/, \
     .verified kernel dtb/marvel.dtb dtbo.img vendor_dlkm.img system_dlkm.img \
     vendor_boot/modules.load vendor_boot/modules.load.recovery vendor_boot/modules.blocklist)
 ifneq ($(filter-out $(wildcard $(MARVEL_RETEU_INPUTS)),$(MARVEL_RETEU_INPUTS)),)
-$(error Missing RETEU boot assets. Run python3 $(DEVICE_PATH)/tools/prepare-reteu.py <stock CFC zip>)
+$(error Missing RETEU boot assets. Run repo sync kernel/motorola/marvel-prebuilt)
 endif
 
 BOARD_BOOT_HEADER_VERSION := 4
@@ -123,7 +123,7 @@ BOARD_BOOTCONFIG += \
 # Stock order and blocklist; AOSP regenerates dep/alias/softdep metadata.
 MARVEL_RETEU_EARLY_MODULES := $(sort $(wildcard $(MARVEL_RETEU_EARLY)/*.ko))
 ifneq ($(words $(MARVEL_RETEU_EARLY_MODULES)),294)
-$(error RETEU vendor boot requires exactly 294 modules; rerun prepare-reteu.py)
+$(error RETEU vendor boot requires exactly 294 modules; check the synced prebuilt commit)
 endif
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(MARVEL_RETEU_EARLY)/modules.load))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(MARVEL_RETEU_EARLY)/modules.blocklist
@@ -194,7 +194,7 @@ MARVEL_RECOVERY_LOAD := mmi_annotate.ko mmi_info.ko mmi_relay.ko mmi_stow.ko \
     sensors_class.ko touchscreen_mmi.ko goodix_brl_mmi.ko goodix_fod_mmi.ko rbs_fod_mmi.ko
 MARVEL_RECOVERY_MODULES := $(addprefix $(MARVEL_RETEU)/recovery/,$(MARVEL_RECOVERY_LOAD))
 ifneq ($(filter-out $(wildcard $(MARVEL_RECOVERY_MODULES)),$(MARVEL_RECOVERY_MODULES)),)
-$(error Missing RETEU recovery modules; rerun prepare-reteu.py)
+$(error Missing RETEU recovery modules; check the synced prebuilt commit)
 endif
 BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(MARVEL_RETEU_EARLY_MODULES) $(MARVEL_RECOVERY_MODULES)
