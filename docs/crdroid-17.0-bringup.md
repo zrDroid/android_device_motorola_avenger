@@ -131,6 +131,18 @@ available, Wi-Fi and hotspot operation, sensors, audio, charging, and
 BootControl readback of current slot and successful state. Test an A/B
 transition only in a separately authorized OTA run.
 
+## Bluetooth Audio session libraries
+
+The ROM retains the source variant graph (including system, host and the
+source header exports); the two legacy RETEU session ELF libraries are
+packaged separately in existing embedded ODM. Android's unmodified vendor
+and SP-HAL linker namespaces look in `/odm/lib64` before `/vendor/lib64`.
+The physical staged paths are `vendor/odm/lib64/libbluetooth_audio_session.so`
+and `vendor/odm/lib64/libbluetooth_audio_session_aidl.so`. Stock Widevine and
+Bluetooth HAL identities are unchanged. See the [paired Vendor notes](https://github.com/zrDroid/android_vendor_motorola_avenger/blob/d61a2d2925eec503a846856ba30f15593a13698c/README.md#bluetooth-audio-legacy-oem-private-abi)
+for the ABI evidence and device tests. A Soong-only failure does not install
+artifacts; `m nothing` is the next graph check, not an audio runtime test.
+
 ## Recovery USB
 
 Use the standard crDroid recovery, not TWRP or OrangeFox. The only device init
