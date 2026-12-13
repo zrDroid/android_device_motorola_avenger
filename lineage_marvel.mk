@@ -10,6 +10,13 @@ TARGET_DISABLE_EPPE := true
 # file; omit that one Blueprint for Marvel, not the shared thermal APIs.
 PRODUCT_SOURCE_ROOT_DIRS += -hardware/qcom-caf/thermal/Android.bp
 
+# Keep RETEU's OTA postinstall script and supplicant configuration at their
+# original paths. These two source Blueprints define only the alternate
+# script/config, not shared libraries or the Wi-Fi HAL.
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -system/extras/checkpoint_gc/Android.bp \
+    -hardware/qcom-caf/wlan/qcwcn/config/Android.bp
+
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)

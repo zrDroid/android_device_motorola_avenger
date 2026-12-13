@@ -201,14 +201,45 @@ recipe are not install collisions. Exact SONAMEs alone are not ABI
 evidence. The Face ISV camera NDK and Dolby/QTI Codec2 chains are examples
 where a bulk switch would risk mixing private Android 14 and 17 interfaces.
 
-For the next non-ROM validation, compare the failed run's existing Soong
-variables JSON (`ProductCopyFiles`) against the revised
-`installs-lineage_marvel.mk`, including expanded VINTF targets. After Kati
-can parse, `m dump-files` shows what is actually selected; query a selected
-output in the combined Ninja graph to identify its owning rule. Then check
-the two assembled VINTF paths, one selected init/binary per instance, and
-the NFC eSE, vibrator private and IPA dependency chains. Do not equate this
-static projection with a successful `m nothing` or device validation.
+### Evaluated Make copy list and residual conflicts
+
+The supplied copy list matches the saved `ProductCopyFiles` in order.
+Joining its 2,979 effective destinations with the matching
+`a6736a85` install file confirms all 316 historic cross-graph overlaps.
+The new vendor/device pair projects 41 repairs from the previous pass
+and eight from this pass; 267 paths are still open (73 versioned AIDL
+libraries, 135 HIDL interfaces/wrappers, 57 other native libraries, and
+two executable/companion-library groups). This is a static projection,
+not a successfully generated replacement graph.
+
+A recipe emitted even for an unselected source module can still conflict
+when Kati parses an unconditional CopyFiles recipe for the same path.
+Conversely, an order-only dependency, a system/host variant at another
+path, or a duplicate raw copy suppressed by Make is not another
+installation recipe. Walking emitted dependencies from the recorded
+requested packages corroborates ROM selection for the two newly
+reconciled vendor libraries (binderdebug and libsparse); missing reach
+from this partial graph does not prove a module is not installed.
+The supplied install file had 173 checked VINTF install invocations
+and no ZIP-overlay install recipes. The complete Make/Ninja graph was
+not supplied.
+
+Use the stock OTA script and Wi-Fi base config unchanged at their original
+paths. Only the two device-specific alternate standalone Blueprint files
+are excluded from the Marvel graph. No shared source files are modified.
+The stock KeyMint feature version remains 300 (separate from StrongBox
+SKU declarations). The ROM nonsecure KeyMint source recipe advertises
+500 and must not be selected. See Vendor #1 for the other ownership
+decisions.
+
+Before a full build, regenerate both products' graphs on the paired
+heads and compare evaluated copies, direct and generated recipes, and
+their dependency closure. Remaining risks include the Face ISV camera
+NDK, Dolby/QTI Codec2, the stock AGM cplay/tinycompress chain and
+sg_write_buffer/libsgutils2 versus the emitted sg_read_buffer. An exact
+AIDL hash is Binder protocol evidence, not proof of exported native
+symbols or dependency ABI. Do not switch any of these in bulk, and
+do not treat this draft as having passed `m nothing`.
 
 ## Recovery USB
 
