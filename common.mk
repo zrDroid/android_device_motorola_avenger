@@ -30,16 +30,21 @@ AB_OTA_POSTINSTALL_CONFIG += \
 PRODUCT_PACKAGES += \
     otapreopt_script
 
-# Boot control
+# One ROM BootControl provider in each boot mode with the same RETEU V1 contract.
 PRODUCT_PACKAGES += \
+    android.hardware.boot-service.qti \
     android.hardware.boot-service.qti.recovery
+
+# ClearKey is the complete, non-APEX ROM provider (AIDL V2). Widevine and
+# WFD HDCP remain separate RETEU providers.
+$(call inherit-product, frameworks/av/drm/mediadrm/plugins/clearkey/service.mk)
 
 # The standard recovery init imports this controller-only device hook.
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/recovery/root/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc
 
-# Keep the RETEU normal-mode HAL binaries, their configuration, and VINTF/RC
-# together. Avoid selecting CAF replacements for the same provider.
+# Keep the remaining RETEU normal-mode HALs with their stock configurations.
+# Recovery providers are selected separately.
 WITH_LINEAGE_CHARGER := false
 
 # fastbootd
@@ -139,7 +144,16 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := \
     hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml
 # Assemble the stock contract both with and without a populated boot SKU.
 MARVEL_VENDOR_PROPRIETARY := vendor/motorola/marvel/proprietary
-DEVICE_MANIFEST_FILE := $(LOCAL_PATH)/vintf/manifest_reteu.xml
+# Preserve the stock Wi-Fi, sensor, Bluetooth audio and health declarations without
+# adding a second install rule for source fragments with the same filenames.
+MARVEL_RETEU_FRAGMENT_DIR := $(MARVEL_VENDOR_PROPRIETARY)/vendor/etc/vintf/manifest
+DEVICE_MANIFEST_FILE := $(LOCAL_PATH)/vintf/manifest_reteu.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.sensors-multihal.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.wifi-service.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.wifi.hostapd.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.wifi.supplicant.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/bluetooth_audio.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.health-service.qti.xml
 DEVICE_MANIFEST_SKUS := volcano
 DEVICE_MANIFEST_VOLCANO_FILES := $(DEVICE_MANIFEST_FILE)
 DEVICE_MATRIX_FILE := $(MARVEL_VENDOR_PROPRIETARY)/vendor/etc/vintf/compatibility_matrix.xml

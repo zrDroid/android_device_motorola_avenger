@@ -47,9 +47,9 @@ retained checkout. Record the actual revisions with
 ## Shared checkout: Marvel module isolation
 
 The Marvel product alone sets `marvel.use_reteu_prebuilts` through its
-inherited Vendor Makefile. All 102 install-capable Marvel Vendor Blueprint
-modules and the 11 Device GPS/overlay modules default to disabled when that
-switch is unset or false. The 16 preferred ELF replacements also retain
+inherited Vendor Makefile. All install-capable Marvel Vendor Blueprint modules
+and the 11 Device GPS/overlay modules default to disabled when that
+switch is unset or false. The preferred ELF replacements also retain
 empty source lists in that case, so they cannot replace unselected-product
 providers. The existing `TARGET_DEVICE` Make guards still own Make-side
 registration. Manifest fragments (including nested QSPA), Widevine, link
@@ -82,11 +82,11 @@ directly. These full-tree checks are distinct from Blueprint property tests.
   build, use AOSP's test property override to expose the **measured** current
   Board API 34; do not lower product API or use this as a release waiver. The
   real stock `ro.vndk.version=34` selects `com.android.vndk.v34`.
-- Stock is the normal provider for audio, graphics, Power, health, boot control,
-  sensor, Wi-Fi, USB, vibrator, radio and associated configuration. Do not add a
-  duplicate CAF replacement to fix one missing component. Allow the ROM CAS
-  APEX to own the generic CAS service. Build separate recovery variants of the
-  boot-control and health services. Keep standard HIDL service manager and
+- Stock is the normal provider for audio, graphics, Power, health,
+  sensor, Wi-Fi, USB, vibrator, radio and associated configuration. BootControl
+  uses the source Qualcomm normal and recovery variants: the RETEU V1 instance
+  and normal RC are unchanged. Health remains RETEU in normal boot with a
+  separate recovery variant. The ROM owns ClearKey and CAS, not RETEU Widevine. Keep standard HIDL service manager and
   allocator/memory compatibility packages that API-36 defaults no longer select.
 - Normal and `volcano` VINTF build inputs express the same FCM-8 contract; the
   fallback does not bring back the borrowed Sun/RoadSTR definitions. Keep all
@@ -110,6 +110,26 @@ directly. These full-tree checks are distinct from Blueprint property tests.
 - No new global bypasses. The existing raw ELF CopyFiles allowance is still
   necessary for the unpacked OEM vendor payload. The bring-up does not globally
   waive duplicate rules, missing modules, ELF dependency checks or SELinux checks.
+
+## Install graph and runtime checks after the Kati ownership fix
+
+Use the paired Device and Vendor inputs, then run `m nothing` for Marvel to
+regenerate both graphs without a ROM build. Run `m check-vintf-all` before
+a flash decision. If older Marvel staging contains files from a previous
+installation pass, run `m installclean` once for Marvel before inspecting
+staging or target-files; a Kati-only failure does not install new artifacts.
+Do not reset land or the common source checkout.
+
+Expected packaging: one non-APEX ClearKey (AIDL V2), Widevine in the intact
+RETEU APEX (AIDL V1), the separate RETEU WFD-HDCP instance, one normal and
+one recovery BootControl in their respective images, and the stock normal
+Health/WLAN/sensors/audio providers. Compare installed RC paths and HAL
+instances in both vendor SKU profiles and check that ROM alternative RCs and
+fragments for retained OEM providers are not packaged. Device acceptance:
+check ClearKey playback, actual Widevine playback/security level, WFD where
+available, Wi-Fi and hotspot operation, sensors, audio, charging, and
+BootControl readback of current slot and successful state. Test an A/B
+transition only in a separately authorized OTA run.
 
 ## Recovery USB
 
