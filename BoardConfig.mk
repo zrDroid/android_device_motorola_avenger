@@ -140,6 +140,11 @@ BOARD_USES_METADATA_PARTITION := true
 BOARD_USES_QCOM_HARDWARE := true
 TARGET_BOARD_PLATFORM := volcano
 
+# RETEU supplies the complete display runtime. Opt out of exporting the
+# sm8650 CAF install rules; keep the qualified Soong lookup for source clients.
+QCOM_SOONG_NAMESPACE :=
+override SOONG_CONFIG_qtidisplay_libdisplayconfig_qti_namespace := hardware/qcom-caf/sm8650
+
 BOARD_ROOT_EXTRA_SYMLINKS := \
     /vendor/fsg:/fsg
 

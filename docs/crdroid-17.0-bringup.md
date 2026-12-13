@@ -68,7 +68,7 @@ For verification, check `m nothing` separately in each product from the same
 source checkout and inspect generated install rules by source path, not by
 filename alone. For land, check that none of the relevant install edges
 originates in the Marvel Device/Vendor directories and that its matching
-source providers remain selected. For Marvel, check all 83 symlinks, both
+source providers remain selected. For Marvel, check the 83 retained stock symlink paths (including shared owners), both
 VINTF inputs, Widevine and the expected ELF provider replacements. Run
 `m check-vintf-all` on clean land staging to exercise the failed check
 directly. These full-tree checks are distinct from Blueprint property tests.
@@ -142,6 +142,35 @@ and `vendor/odm/lib64/libbluetooth_audio_session_aidl.so`. Stock Widevine and
 Bluetooth HAL identities are unchanged. See the [paired Vendor notes](https://github.com/zrDroid/android_vendor_motorola_avenger/blob/d61a2d2925eec503a846856ba30f15593a13698c/README.md#bluetooth-audio-legacy-oem-private-abi)
 for the ABI evidence and device tests. A Soong-only failure does not install
 artifacts; `m nothing` is the next graph check, not an audio runtime test.
+
+## Check both Kati install inputs
+
+The Marvel BoardConfig opts out of exporting the unused CAF sm8650
+display runtime to Make. It preserves the qualified Soong lookup and
+all other Qualcomm exports. Stock display ownership, RFS link ownership
+and the additional Make-copy overlaps are documented in the paired
+Vendor Draft. The d61a2d2 report showed 75 duplicate direct Soong targets;
+it did not compare the separate Make copy rules.
+
+After `m nothing`, from the same Marvel lunch shell, compare the emitted
+rules with effective Make copies without building an image:
+
+```bash
+product_out=$(get_build_var PRODUCT_OUT)
+soong_out=$(get_build_var OUT_DIR)/soong
+comm -12 \
+  <(awk '/^[^#[:space:]$][^:]*:/ {p=$1; sub(/:$/, "", p); next}
+          /^\t/ && p!="" {print p; p=""; next} {p=""}' \
+          "$soong_out/installs-lineage_marvel.mk" | sort -u) \
+  <(get_build_var PRODUCT_COPY_FILES | tr ' ' '\n' |
+    awk -F: -v root="$product_out/" 'NF>=2 { print root $2 }' | sort -u)
+```
+
+Check the actual installed stock Composer, Allocator, Mapper, Gralloc,
+Demura and init/manifest outputs; compare RFS/firmware and CneApp
+`readlink` paths to RETEU, then test cold boot and display modes, GPU
+rendering, camera preview, suspend/resume and the Bluetooth regression
+checks on hardware. Successful Kati parsing is not a HAL runtime test.
 
 ## Recovery USB
 
