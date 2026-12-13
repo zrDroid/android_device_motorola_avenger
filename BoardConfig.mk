@@ -145,6 +145,9 @@ TARGET_BOARD_PLATFORM := volcano
 QCOM_SOONG_NAMESPACE :=
 override SOONG_CONFIG_qtidisplay_libdisplayconfig_qti_namespace := hardware/qcom-caf/sm8650
 
+# Keep the RETEU ipacm, config, init, private libraries and VINTF together.
+USE_DEVICE_SPECIFIC_DATA_IPA_CFG_MGR := true
+
 BOARD_ROOT_EXTRA_SYMLINKS := \
     /vendor/fsg:/fsg
 

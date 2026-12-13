@@ -144,8 +144,8 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := \
     hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml
 # Assemble the stock contract both with and without a populated boot SKU.
 MARVEL_VENDOR_PROPRIETARY := vendor/motorola/marvel/proprietary
-# Preserve the stock Wi-Fi, sensor, Bluetooth audio and health declarations without
-# adding a second install rule for source fragments with the same filenames.
+# Preserve the stock service declarations without emitting a second install
+# rule for a source fragment with the same filename.
 MARVEL_RETEU_FRAGMENT_DIR := $(MARVEL_VENDOR_PROPRIETARY)/vendor/etc/vintf/manifest
 DEVICE_MANIFEST_FILE := $(LOCAL_PATH)/vintf/manifest_reteu.xml \
     $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.sensors-multihal.xml \
@@ -153,7 +153,11 @@ DEVICE_MANIFEST_FILE := $(LOCAL_PATH)/vintf/manifest_reteu.xml \
     $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.wifi.hostapd.xml \
     $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.wifi.supplicant.xml \
     $(MARVEL_RETEU_FRAGMENT_DIR)/bluetooth_audio.xml \
-    $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.health-service.qti.xml
+    $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.health-service.qti.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/android.hardware.usb-service.qti.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/nfc-service-nxp.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/power.xml \
+    $(MARVEL_RETEU_FRAGMENT_DIR)/vendor.qti.hardware.vibrator.service.xml
 DEVICE_MANIFEST_SKUS := volcano
 DEVICE_MANIFEST_VOLCANO_FILES := $(DEVICE_MANIFEST_FILE)
 DEVICE_MATRIX_FILE := $(MARVEL_VENDOR_PROPRIETARY)/vendor/etc/vintf/compatibility_matrix.xml

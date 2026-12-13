@@ -172,6 +172,44 @@ Demura and init/manifest outputs; compare RFS/firmware and CneApp
 rendering, camera preview, suspend/resume and the Bluetooth regression
 checks on hardware. Successful Kati parsing is not a HAL runtime test.
 
+## Secondary VINTF owners and full install graph
+
+Preserve RETEU Thermal, USB port, NFC, Power, Tetheroffload and Vibrator;
+use the equivalent source Memtrack and QSPA providers. See Vendor #1 for
+the normal-mode ABI and init rationale. The only source subtree filter is
+an exact Marvel thermal `Android.bp` exclusion; IPA uses the existing
+Qualcomm device-specific opt-out. In particular, keep the same shared
+tree, Recovery USB, ClearKey, Widevine, display and Bluetooth decisions.
+
+On the `a6736a85` input, all 75 previously reported direct duplicates were
+already gone. The additional eight repeats only appeared when VINTF macros
+were expanded. A scoped ckati fixture reproduced the original errors,
+including errors for duplicate rules not referenced by the default target;
+the revised one-owner fixtures parse. The supplied Soong dump contains 173
+VINTF macro calls and no ZIP-overlay install recipes. Make separately
+expands effective copy rules, generated/assembled files and implicit image
+outputs, which a Soong dump alone cannot establish.
+
+The baseline intersection against the Vendor Make source is 316 concrete
+paths; the static projection after these fixes leaves **275** (267 ELF
+libraries, four executables and four other resources). They are not 275
+confirmed double entries in a device image. Each surviving path still
+conflicts at Kati if its copy is effective, even when the Soong module is
+not selected. Raw-vs-raw duplicates are deduplicated by Kati; independent
+header/host/system variants and same-path dependencies without a second
+recipe are not install collisions. Exact SONAMEs alone are not ABI
+evidence. The Face ISV camera NDK and Dolby/QTI Codec2 chains are examples
+where a bulk switch would risk mixing private Android 14 and 17 interfaces.
+
+For the next non-ROM validation, compare the failed run's existing Soong
+variables JSON (`ProductCopyFiles`) against the revised
+`installs-lineage_marvel.mk`, including expanded VINTF targets. After Kati
+can parse, `m dump-files` shows what is actually selected; query a selected
+output in the combined Ninja graph to identify its owning rule. Then check
+the two assembled VINTF paths, one selected init/binary per instance, and
+the NFC eSE, vibrator private and IPA dependency chains. Do not equate this
+static projection with a successful `m nothing` or device validation.
+
 ## Recovery USB
 
 Use the standard crDroid recovery, not TWRP or OrangeFox. The only device init
