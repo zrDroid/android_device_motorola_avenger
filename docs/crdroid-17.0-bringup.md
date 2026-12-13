@@ -232,6 +232,35 @@ SKU declarations). The ROM nonsecure KeyMint source recipe advertises
 500 and must not be selected. See Vendor #1 for the other ownership
 decisions.
 
+#### Residual native follow-up
+
+The next vendor revision scopes another twenty-one targets to one intended
+owner: fourteen dynamically loaded RETEU HALs (including nine fallbacks), the stock AGM cplay pair, the
+stock SG writer with the compiled-source SG library, and the compatible
+source AIO, json-c and suspend vendor providers. The editable sources,
+firmware pins and device-specific provider decisions are otherwise
+unchanged. This leaves 246 of the original 267 open paths (73 versioned
+AIDL, 124 HIDL/wrappers, 49 other native libraries). Both executable
+paths are covered by the new provider declarations.
+
+Use a fresh install graph and actual vendor-variant ELF metadata before
+further substitutions. Of 73 AIDL paths, 36 compared frozen hashes
+match; five of those still differ in declared AIDL dependencies, so a
+matching top-level hash does not establish a safe native replacement.
+The other 31 matching-hash paths are candidates for the next exact ABI
+comparison, not an approved source-provider list. The legacy HIDL set
+mixes generated Android and private QTI/ANT contracts with C++ wrappers,
+utils and runtime-loaded implementations. Missing DT_NEEDED consumers
+do not establish dead code (hals.conf, libhardware, HIDL passthrough,
+APEX contents and dlopen still matter).
+
+For review, retain the generated source/target provenance, product
+roots, Kati output and existing ARM64 vendor symbol/version/NEEDED
+data from the buildserver. The emitted Make recipes can conflict even
+when neither module is selected for the final image. Verify land has no
+Marvel install actions and the retained System and Host providers are
+unchanged. This is a static proposal; no Kati/ROM/flash result is claimed.
+
 Before a full build, regenerate both products' graphs on the paired
 heads and compare evaluated copies, direct and generated recipes, and
 their dependency closure. Remaining risks include the Face ISV camera
