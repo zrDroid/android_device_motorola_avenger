@@ -285,6 +285,46 @@ MTP, forced ADB mode or recovery touch shell fallback is installed. Phase 3A's
 kernel, module lists, blocklists and recovery layout are unchanged. USB and
 touch are not verified until tested on the handset.
 
+## Selective RETEU extraction migration
+
+The current packaging originated from a broad stock vendor-image import.
+Do not continue adding generic Android ELF files to that copy list. The
+first source-owned group comprises 107 public, versioned AIDL/HIDL
+interfaces. The supplied December 14 graph contains an exact matching
+Android vendor variant and a distinct system variant for every member;
+the product now explicitly selects the vendor variant and drops its
+raw copy. Hardware HALs and private Qualcomm/Motorola libraries are
+unchanged. This projects 139 remaining intersections from the 246
+observed in that graph, not a passed Kati run or a native ABI proof.
+
+`proprietary-files.txt` now lists 2,521 selected A171WEH.36-31 input files,
+including 191 custom-managed inputs. It is not the former roadstr list.
+Ordinary native libraries are eligible for standard extract-utils package
+generation; DSP copies retain their copy-only classification. The
+custom-managed inputs use EXTRACT_ONLY because their reviewed
+preferred-prebuilt, signing, RC/VINTF or remapped-destination rules are
+still maintained separately. This list is a migration baseline, not a
+claim that every retained file is indispensable.
+
+The standalone `extract-files.py` no longer requires sm7750-common.
+Generate the candidate vendor tree with the regular Android 17
+extract-utils in a separate staging checkout and the normalized RETEU
+dump (vendor/ and odm/ roots). Never regenerate directly over the
+current audited vendor checkout: its reviewed package gates, custom
+install paths, manifest assembly, symlinks, signing and board
+configuration still need to be reconciled with the generated output.
+The extractor deliberately refuses that overwrite while AUDIT.json is
+present. Do not copy donor blobs or turn off ELF checks globally to
+make the staged result build.
+
+The selected source interfaces are the first actual migration step.
+The generated replacement vendor tree and private-ABI dependency graph
+have not been produced or validated here; the current local manifest
+still pins the partially migrated, reviewed vendor tree. Preserve
+Phase 3A, recovery, land isolation and stock hardware providers while
+completing that transition. Do not launch a full ROM build on the
+partially migrated graph just to rediscover the next known duplicate.
+
 ## Verification and release gates
 
 Verified off-device: the five pinned RETEU images and prepared asset hashes,
