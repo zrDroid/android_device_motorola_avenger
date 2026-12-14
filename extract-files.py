@@ -5,6 +5,7 @@
 
 from pathlib import Path
 
+from extract_utils.fixups_blob import blob_fixup
 from extract_utils.fixups_lib import lib_fixups
 from extract_utils.main import ExtractUtils, ExtractUtilsModule
 
@@ -12,6 +13,18 @@ module = ExtractUtilsModule(
     'marvel',
     'motorola',
     lib_fixups=lib_fixups,
+    blob_fixups={
+        'vendor/lib64/android.hardware.biometrics.common.oem3.so': blob_fixup().binary_regex_replace(
+            rb'android\.hardware\.biometrics\.common\.util\.so\x00',
+            b'android.hardware.biometrics.common.oem3.so\x00',
+        ),
+        (
+            'vendor/bin/hw/android.hardware.biometrics.face@1.0-service.face',
+            'vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-goodixservice',
+        ): blob_fixup().replace_needed(
+            'android.hardware.biometrics.common.util.so', 'android.hardware.biometrics.common.oem3.so',
+        ),
+    },
     namespace_imports=[
         'device/motorola/marvel',
         'hardware/motorola',
