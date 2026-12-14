@@ -287,84 +287,58 @@ touch are not verified until tested on the handset.
 
 ## Selective RETEU extraction migration
 
-The current packaging originated from a broad stock vendor-image import.
-Do not continue adding generic Android ELF files to that copy list. The
-first source-owned group comprises 107 public, versioned AIDL/HIDL
-interfaces. The supplied December 14 graph contains an exact matching
-Android vendor variant and a distinct system variant for every member;
-the product now explicitly selects the vendor variant and drops its
-raw copy. Hardware HALs and private Qualcomm/Motorola libraries are
-unchanged. This projects 139 remaining intersections from the 246
-observed in that graph, not a passed Kati run or a native ABI proof.
+The broad stock vendor-image import emitted independent raw copy rules
+for interfaces that the Android build already generates. The December 14
+graph recorded 246 such intersections. The active product now selects
+146 source vendor interface variants instead of copying their OEM ELFs:
+107 public Android AIDL/HIDL interfaces and 39 QTI display interfaces.
 
-`proprietary-files.txt` now lists 2,521 selected A171WEH.36-31 input files,
-including 191 custom-managed inputs. It is not the former roadstr list.
-Ordinary native libraries are eligible for standard extract-utils package
-generation; DSP copies retain their copy-only classification. The
-custom-managed inputs use EXTRACT_ONLY because their reviewed
-preferred-prebuilt, signing, RC/VINTF or remapped-destination rules are
-still maintained separately. This list is a migration baseline, not a
-claim that every retained file is indispensable.
+For the latter group, compare the actual RETEU ARM64 binaries to the
+LineageOS interface sources selected by crDroid's manifest: 14 AIDL
+(config V1–V11, color, demura, postproc) and 25 HIDL (display config,
+allocator, composer, mapper and mapperextensions) match the available
+interface hashes and versioned DT_NEEDED/imports. The recorded graph
+has a vendor and a separate system/system_ext variant for all 39.
+Composer3 V1 has a matching hash but imports Composer3 V2 in stock
+and V4 in source; HIDL composer 1.0 and mapper 2.0 lack sufficient
+interface-hash evidence. Those three remain unresolved. Stock display
+services, hardware implementations and private helper libraries are
+unchanged. This is not a compiled native-symbol or runtime test.
 
-The standalone `extract-files.py` no longer requires sm7750-common.
-Generate the candidate vendor tree with the regular Android 17
-extract-utils in a separate staging checkout and the normalized RETEU
-dump (vendor/ and odm/ roots). Never regenerate directly over the
-current audited vendor checkout: its reviewed package gates, custom
-install paths, manifest assembly, symlinks, signing and board
-configuration still need to be reconciled with the generated output.
-The extractor deliberately refuses that overwrite while AUDIT.json is
-present. Do not copy donor blobs or turn off ELF checks globally to
-make the staged result build.
-
-The selected source interfaces are the first actual migration step.
-The generated replacement vendor tree and private-ABI dependency graph
-have not been produced or validated here; the current local manifest
-still pins the partially migrated, reviewed vendor tree. Preserve
-Phase 3A, recovery, land isolation and stock hardware providers while
-completing that transition. Do not launch a full ROM build on the
-partially migrated graph just to rediscover the next known duplicate.
+The RETEU-based proprietary-files.txt contains 2,482 inputs, including
+191 custom-managed extract-only files. The active vendor copy list
+contains 2,309 entries, projecting 100 unresolved intersections from
+the old graph. Normal proprietary modules still need to be generated
+with extract-utils, then reconciled with the custom providers.
+Do not start a full ROM build on the partially migrated packaging.
 
 ### Generate the actual native modules from the retained extraction
 
-The next source-owned group contains 39 generated QTI display interfaces:
-14 AIDL (config V1–V11, color, demura and postproc) and 25 HIDL
-(display config, allocator, composer, mapper and mapperextensions).
-Compared the retained ARM64 ELFs to the LineageOS sources selected by
-the crDroid manifest: matching interface hashes and matching versioned
-DT_NEEDED/imports. The supplied graph contains a vendor variant and
-a separate system/system_ext variant for all 39. Keep the stock display
-HALs and helpers. Composer3 V1 has a matching interface hash but
-different imported Composer3 versions (stock V2, source V4); HIDL
-composer 1.0 and mapper 2.0 lack matching interface-hash evidence.
-Those three are not switched. This is still a static compatibility
-check, not a compiled symbol or runtime test.
-
-The selected inventory now has 2,482 entries and the active raw copy
-list has 2,309 entries. The old 246-collision graph projects 100
-unresolved paths after the two source-owned groups. Do not call this
-a cleared install graph.
-
-The retained repository already contains the original extraction.
-From the Android checkout, with the updated device draft checked out,
-run the existing standard setup entry point:
+The existing vendor/motorola/marvel/proprietary directory has the needed
+input files. No new firmware download or second Android checkout is
+required. From the updated device draft in the existing checkout:
 
 ```bash
 cd device/motorola/marvel
-./setup-makefiles.py
+PYTHONPATH=../../../tools/extract-utils python3 setup-makefiles.py
 ```
 
-This invokes the unmodified extract-utils makefile-only generator on
-the selected list, with its normal library fixups and ELF dependency
-generation enabled. It writes the candidate Android.bp, Android.mk,
-marvel-vendor.mk and BoardConfigVendor.mk in a fresh temporary directory
-printed at completion. The candidate uses canonical Marvel product
-paths; the local proprietary symlink is just the read-only input for
-generation. No full firmware dump, sync, ROM build or separate Android
-checkout is required. The active vendor files are not regenerated in
-place. The candidate files still need to be reconciled with the custom
-providers, existing product isolation and preserved board configuration
-before switching the active packaging.
+This runs the standard extract-utils makefile-only generator with its
+usual library fixups and ELF dependency generation. It writes the
+candidate Android.bp, Android.mk, marvel-vendor.mk and
+BoardConfigVendor.mk in a fresh temporary directory and prints an
+archive containing only those four files. The retained proprietary
+directory supplies the input through a symlink; canonical output paths
+are preserved. This does not re-extract, patch or clean the stock files,
+or overwrite the active vendor configuration. No Android build runs.
+
+Review the generated modules and reconcile the existing product
+isolation, custom preferred providers, APK/APEX signing, symlinks,
+VINTF assembly, remapped install paths and board configuration before
+switching the active packaging. The original extractor no longer
+depends on sm7750-common; its extraction entry point still refuses
+to overwrite the audited vendor checkout. No global ELF-check waiver
+is added.
 
 ## Verification and release gates
 
