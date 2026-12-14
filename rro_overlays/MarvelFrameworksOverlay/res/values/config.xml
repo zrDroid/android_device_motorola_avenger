@@ -18,10 +18,10 @@
     <!-- Indicate whether the display cutout region is at the top of the display -->
     <bool name="config_fillMainBuiltInDisplayCutout">true</bool>
 
-    <!-- UDFPS optical sensor coordinates: center X (610), center Y (2440), radius (102) for 1220x2712 panel -->
+    <!-- UDFPS optical sensor coordinates: center X (636), center Y (2504), radius (106) for 1272x2772 panel -->
     <integer-array name="config_udfps_sensor_props">
-        <item>610</item>
-        <item>2440</item>
-        <item>102</item>
+        <item>636</item>
+        <item>2504</item>
+        <item>106</item>
     </integer-array>
 </resources>

@@ -6,12 +6,12 @@
 DEVICE_PATH := device/motorola/marvel
 
 # Boot animation
-TARGET_SCREEN_HEIGHT := 2712
-TARGET_SCREEN_WIDTH := 1220
-TARGET_SCREEN_DENSITY := 440
+TARGET_SCREEN_HEIGHT := 2772
+TARGET_SCREEN_WIDTH := 1272
+TARGET_SCREEN_DENSITY := 450
 
 PRODUCT_AAPT_CONFIG := normal
-PRODUCT_AAPT_PREF_CONFIG := 440dpi
+PRODUCT_AAPT_PREF_CONFIG := 450dpi
 PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
 
 # RETEU launches with Product API 36; its vendor ABI is a separate contract.
