@@ -6,6 +6,7 @@
 from pathlib import Path
 import runpy
 import sys
+import tarfile
 import tempfile
 
 from extract_utils.main import ExtractUtils
@@ -33,4 +34,11 @@ if __name__ == '__main__':
     # Keep module.vendor_rel_path so generated PRODUCT paths stay canonical.
     sys.argv[1:] = ['--regenerate_makefiles']
     ExtractUtils.device(module).run()
-    print(f'Generated candidate packaging: {stage}')
+    # Send the generated build definitions for review, not the proprietary
+    # symlink or the original 1.7 GB payload.
+    archive = stage.with_suffix('.tar.gz')
+    with tarfile.open(archive, 'w:gz') as tar:
+        for name in ('Android.bp', 'Android.mk', 'marvel-vendor.mk',
+                     'BoardConfigVendor.mk'):
+            tar.add(stage / name, arcname=name)
+    print(f'Generated candidate packaging: {archive}')
