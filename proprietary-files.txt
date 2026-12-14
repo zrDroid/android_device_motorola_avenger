@@ -2395,3 +2395,4 @@ vendor/overlay/SystemUI__auto_generated_rro_vendor.apk;EXTRACT_ONLY
 vendor/overlay/WifiRes6GhzEnable.apk;EXTRACT_ONLY
 vendor/overlay/WifiResSoftap80211axEnable.apk;EXTRACT_ONLY
 vendor/overlay/framework-res__auto_generated_rro_vendor.apk;EXTRACT_ONLY
+vendor/lib64/android.hardware.biometrics.common.util.so:vendor/lib64/android.hardware.biometrics.common.oem3.so
