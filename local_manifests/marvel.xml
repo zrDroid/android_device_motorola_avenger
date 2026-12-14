@@ -8,7 +8,7 @@
   <project name="zrDroid/android_device_motorola_avenger" path="device/motorola/marvel"
            remote="zrdroid-marvel-github" revision="refs/heads/crdroid-17.0-bringup" />
   <project name="zrDroid/android_vendor_motorola_avenger" path="vendor/motorola/marvel"
-           remote="zrdroid-marvel-github" revision="bdf113c647c54587f2858598d27fa82df6407a58"
+           remote="zrdroid-marvel-github" revision="65293c2c051e6e912bcca8c879c37bce0b4ca04c"
            upstream="refs/heads/crdroid-17.0-bringup" />
   <project name="LineageOS/android_hardware_motorola" path="hardware/motorola"
            remote="zrdroid-marvel-github" revision="refs/heads/lineage-24.0" />
