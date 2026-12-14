@@ -5,11 +5,13 @@
 
 from pathlib import Path
 
+from extract_utils.fixups_lib import lib_fixups
 from extract_utils.main import ExtractUtils, ExtractUtilsModule
 
 module = ExtractUtilsModule(
     'marvel',
     'motorola',
+    lib_fixups=lib_fixups,
     namespace_imports=[
         'device/motorola/marvel',
         'hardware/motorola',
