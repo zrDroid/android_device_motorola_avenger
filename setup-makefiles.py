@@ -2,26 +2,14 @@
 #
 # SPDX-FileCopyrightText: 2026 The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
-#
-from extract_utils.main import (
-    ExtractUtils,
-    ExtractUtilsModule,
-)
 
-namespace_imports = [
-    'vendor/motorola/sm7750-common',
-    'hardware/motorola',
-]
-
-module = ExtractUtilsModule(
-    'marvel',
-    'motorola',
-    namespace_imports=namespace_imports,
-    add_generated_carriersettings_file=True,
-)
+from pathlib import Path
+import runpy
+import sys
 
 if __name__ == '__main__':
-    utils = ExtractUtils.device_with_common(
-        module, 'sm7750-common', module.vendor
+    sys.argv.insert(1, '--regenerate_makefiles')
+    runpy.run_path(
+        str(Path(__file__).with_name('extract-files.py')),
+        run_name='__main__',
     )
-    utils.run()
