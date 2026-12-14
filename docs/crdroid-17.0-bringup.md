@@ -325,6 +325,47 @@ Phase 3A, recovery, land isolation and stock hardware providers while
 completing that transition. Do not launch a full ROM build on the
 partially migrated graph just to rediscover the next known duplicate.
 
+### Generate the actual native modules from the retained extraction
+
+The next source-owned group contains 39 generated QTI display interfaces:
+14 AIDL (config V1–V11, color, demura and postproc) and 25 HIDL
+(display config, allocator, composer, mapper and mapperextensions).
+Compared the retained ARM64 ELFs to the LineageOS sources selected by
+the crDroid manifest: matching interface hashes and matching versioned
+DT_NEEDED/imports. The supplied graph contains a vendor variant and
+a separate system/system_ext variant for all 39. Keep the stock display
+HALs and helpers. Composer3 V1 has a matching interface hash but
+different imported Composer3 versions (stock V2, source V4); HIDL
+composer 1.0 and mapper 2.0 lack matching interface-hash evidence.
+Those three are not switched. This is still a static compatibility
+check, not a compiled symbol or runtime test.
+
+The selected inventory now has 2,482 entries and the active raw copy
+list has 2,309 entries. The old 246-collision graph projects 100
+unresolved paths after the two source-owned groups. Do not call this
+a cleared install graph.
+
+The retained repository already contains the original extraction.
+From the Android checkout, with the updated device draft checked out,
+run the existing standard setup entry point:
+
+```bash
+cd device/motorola/marvel
+./setup-makefiles.py
+```
+
+This invokes the unmodified extract-utils makefile-only generator on
+the selected list, with its normal library fixups and ELF dependency
+generation enabled. It writes the candidate Android.bp, Android.mk,
+marvel-vendor.mk and BoardConfigVendor.mk in a fresh temporary directory
+printed at completion. The candidate uses canonical Marvel product
+paths; the local proprietary symlink is just the read-only input for
+generation. No full firmware dump, sync, ROM build or separate Android
+checkout is required. The active vendor files are not regenerated in
+place. The candidate files still need to be reconciled with the custom
+providers, existing product isolation and preserved board configuration
+before switching the active packaging.
+
 ## Verification and release gates
 
 Verified off-device: the five pinned RETEU images and prepared asset hashes,
