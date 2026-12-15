@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-from extract_utils.fixups_lib import lib_fixups_user_type
+from extract_utils.fixups_lib import lib_fixups, lib_fixups_user_type
 from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
@@ -147,6 +147,7 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
 
 
 lib_fixups: lib_fixups_user_type = {
+    **lib_fixups,
     libs_add_vendor_suffix: lib_fixup_vendor_suffix,
 }
 

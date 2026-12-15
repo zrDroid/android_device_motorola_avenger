@@ -101,6 +101,10 @@ ODM_MANIFEST_BNES_FILES := $(MARVEL_PROPRIETARY)/vendor/odm/etc/vintf/manifest_b
 ODM_MANIFEST_DN_FILES := $(MARVEL_PROPRIETARY)/vendor/odm/etc/vintf/manifest_dn.xml
 ODM_MANIFEST_DNES_FILES := $(MARVEL_PROPRIETARY)/vendor/odm/etc/vintf/manifest_dnes.xml
 DEVICE_MATRIX_FILE := $(MARVEL_PROPRIETARY)/vendor/etc/vintf/compatibility_matrix.xml
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
+    hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
+    hardware/motorola/vintf/device_framework_matrix.xml \
+    $(LOCAL_PATH)/vintf/vendor_framework_compatibility_matrix.xml
 
 # Device features confirmed by the stock inventory; standard Android definitions.
 PRODUCT_COPY_FILES += \

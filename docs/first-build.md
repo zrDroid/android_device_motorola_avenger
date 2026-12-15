@@ -1,0 +1,11 @@
+# First build baseline
+
+Vendor 640fef80bc294bd8aede679188360bb42e0ea498 reuses two unmodified AArch64 RETEU libraries from the prior same-firmware vendor commit cdb21723298cff74256c68c5855a256b288a1f8c: libprotobuf-cpp-full-21.7.so (a3ccd43932161c84bacff0660f963d0d733c859e) and libprotobuf-cpp-lite-21.7.so (4de7b2496e9367909d4d20b37fc3608e54d83373). Their ELF SONAME and DT_NEEDED were read from the exact files. Add the corresponding standard shared-library prebuilt definitions and extraction list entries. The old branch's provenance describes XT2605-2 A171WEH.36-31. No new extraction run is necessary for these already available blobs.
+
+Inherit the regular upstream extract-utils lib_fixups as done by Motorola sm8750-common. The current generated Blueprint is updated in sync for the two affected external names (UBSan and protobuf 6.33.5), retaining all ELF checks. The two new modules have exact ELF dependencies. This is a narrow edit to generated metadata, not a fresh generator execution; the next normal regeneration should reproduce the same module semantics. No changes to existing blobs. Unique named modules: 1,864. The vendor manifest pin is updated.
+
+Use the existing AOSP source module libgui_vendor (LineageOS android_frameworks_native libs/gui/Android.bp); do not introduce a second provider. The external vendor.qti.diaghal-V1-ndk dependency is still unresolved against the real crDroid checkout and is a build-test item. No speculative substitute or stub.
+
+Reuse the previous RETEU filesystem configuration (AIDs, mountpoints and only binary paths actually present; remove legacy system/vendor aliases) and the existing narrow strongbox property policy: stock vendor/etc/vhw.xml exports ro.boot.strongbox_support. Reuse the previously reviewed device-specific framework matrix with Motorola/Qualcomm common matrices. No permissive policy, broad allow rules, source exclusions or new HALs.
+
+The standard generator's APK signing remains unchanged, not runtime-validated. Further source dependency, SELinux, VINTF and signing compatibility must be established by the actual build, not inferred from a static inventory. No ROM build or flash performed. Approval remains required.

@@ -2812,3 +2812,7 @@ vendor/bin/pstore_annotate.sh
 vendor/bin/qca6234-service.sh
 vendor/bin/system_dlkm_modprobe.sh
 vendor/bin/vendor_modprobe.sh
+
+# Stock protobuf runtime (exact RETEU 21.7 ABI)
+vendor/lib64/libprotobuf-cpp-full-21.7.so
+vendor/lib64/libprotobuf-cpp-lite-21.7.so

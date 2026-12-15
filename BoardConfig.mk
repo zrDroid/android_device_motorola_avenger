@@ -164,9 +164,13 @@ TARGET_SYSTEM_EXT_PROP += $(DEVICE_PATH)/system_ext.prop
 TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
 TARGET_ODM_PROP += $(DEVICE_PATH)/odm.prop
 
-# Shared Qualcomm and Motorola policy; no device-specific allow rules until reviewed.
+# RETEU filesystem AIDs and existing-file capabilities.
+TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
+
+# Shared Qualcomm and Motorola policy.
 include device/qcom/sepolicy_vndr/SEPolicy.mk
 include hardware/motorola/sepolicy/qti/SEPolicy.mk
+BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
 # Qualcomm radio and WLAN integration used by the existing Motorola stack.
 ENABLE_VENDOR_RIL_SERVICE := true
