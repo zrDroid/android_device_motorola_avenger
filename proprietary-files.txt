@@ -1602,7 +1602,7 @@ vendor/lib64/vendor.qti.hardware.ListenSoundModel@1.0.so
 vendor/lib64/vendor.qti.voiceprint@1.0.so
 
 # Thermal
-vendor/bin/hw/android.hardware.thermal-service.qti
+vendor/bin/hw/android.hardware.thermal-service.qti;MODULE_SUFFIX=_marvel
 vendor/etc/init/android.hardware.thermal-service.qti.rc
 vendor/etc/vintf/manifest/android.hardware.thermal-service.qti.xml
 
@@ -1671,24 +1671,12 @@ vendor/etc/init/android.hardware.weaver-service.nxp.rc
 vendor/lib64/ese_weaver.so
 
 # Wi-Fi
-vendor/bin/hw/android.hardware.wifi-service
-vendor/bin/hw/hostapd
-vendor/bin/hw/wpa_supplicant
 vendor/bin/cnss-daemon
-vendor/bin/hostapd_cli
 vendor/bin/wpa_cli
-vendor/etc/init/android.hardware.wifi-service.rc
-vendor/etc/init/android.hardware.wifi.supplicant-service.rc
 vendor/etc/init/vendor.qti.hardware.wifi.wifilearner@1.0-service.rc
-vendor/etc/vintf/manifest/android.hardware.wifi-service.xml
-vendor/etc/vintf/manifest/android.hardware.wifi.hostapd.xml
-vendor/etc/vintf/manifest/android.hardware.wifi.supplicant.xml
 vendor/lib64/libcert_parse.wpa_s.so
 vendor/lib64/libkeystore-engine-wifi-hidl.so
 vendor/lib64/libkeystore-wifi-hidl.so
-vendor/lib64/libwifi-hal-ctrl.so
-vendor/lib64/libwifi-hal-qcom.so
-vendor/lib64/libwifi-hal.so
 vendor/lib64/vendor.qti.hardware.wifi.supplicant-V1-ndk.so
 vendor/lib64/vendor.qti.hardware.wifi.wifilearner@1.0.so
 vendor/lib64/vendor.qti.hardware.wigig.netperftuner@1.0.so
@@ -1699,7 +1687,6 @@ vendor/etc/wifi/wcn6450/WCNSS_qcom_cfg.ini
 vendor/etc/wifi/p2p_supplicant_overlay.conf
 vendor/etc/wifi/vendor_cmd.xml
 vendor/etc/wifi/wfdr2_regex.conf
-vendor/etc/wifi/wpa_supplicant.conf
 vendor/etc/wifi/wpa_supplicant_overlay.conf
 
 # Wi-Fi Display
@@ -1822,7 +1809,6 @@ vendor/bin/bootloaderlog
 vendor/bin/boringssl_self_test64
 vendor/bin/capsense_reset
 vendor/bin/charge_only_mode
-vendor/bin/checkpoint_gc
 vendor/bin/cnss_cli
 vendor/bin/cnss_diag
 vendor/bin/color_sampling_test
@@ -1998,7 +1984,6 @@ vendor/etc/init/diagcommd.rc
 vendor/etc/init/dlsc.rc
 vendor/etc/init/dms-service.rc
 vendor/etc/init/fingerprint-goodix.rc
-vendor/etc/init/hostapd.android.rc
 vendor/etc/init/ims-dataservice-daemon.rc
 vendor/etc/init/imsdaemon.rc
 vendor/etc/init/init.embmssl_server.rc

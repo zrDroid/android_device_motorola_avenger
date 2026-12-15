@@ -12,6 +12,13 @@ from extract_utils.main import (
 
 namespace_imports = [
     'device/motorola/marvel',
+    'hardware/motorola',
+    'hardware/qcom-caf/sm8650',
+    'hardware/qcom-caf/wlan/qcwcn',
+    'hardware/qcom-caf/wlan',
+    'vendor/qcom/opensource/commonsys/display',
+    'vendor/qcom/opensource/commonsys-intf/display',
+    'vendor/qcom/opensource/dataservices',
 ]
 
 # The stock vendor and framework-side partitions contain separate instances

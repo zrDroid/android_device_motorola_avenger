@@ -93,6 +93,14 @@ BOARD_USES_METADATA_PARTITION := true
 BOARD_USES_QCOM_HARDWARE := true
 TARGET_BOARD_PLATFORM := volcano
 
+# RETEU owns the platform display/audio runtime and IPACM. Keep the
+# standard Qualcomm family available to Soong, but do not export a
+# competing platform-wide set of Make module names.
+# BoardConfigQcom.mk explicitly supports this namespace opt-out.
+QCOM_SOONG_NAMESPACE :=
+override SOONG_CONFIG_qtidisplay_libdisplayconfig_qti_namespace := hardware/qcom-caf/sm8650
+USE_DEVICE_SPECIFIC_DATA_IPA_CFG_MGR := true
+
 # Dynamic Partitions
 -include vendor/lineage/config/BoardConfigReservedSize.mk
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
@@ -183,6 +191,9 @@ BOARD_WPA_SUPPLICANT_PRIVATE_LIB_EVENT := "ON"
 WIFI_DRIVER_STATE_CTRL_PARAM := "/dev/wlan"
 WIFI_DRIVER_STATE_OFF := "OFF"
 WIFI_DRIVER_STATE_ON := "ON"
+WIFI_FEATURE_HOSTAPD_11AX := true
+WIFI_HIDL_FEATURE_AWARE := true
+WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 
 # Inherit generated vendor board definitions once the vendor import is present.
 include vendor/motorola/marvel/BoardConfigVendor.mk

@@ -19,6 +19,7 @@ Follow [AGENTS.md](AGENTS.md). This branch starts with a clean LineageOS-style e
 - [x] Add minimal crDroid product registration, staging manifest, RETEU display overlays and selected stock properties/features.
 - [x] Pin imported V4 vendor and Motorola hardware revisions in the local manifest.
 - [x] Restore the known missing RETEU protobuf runtime, upstream extract-utils library fixups, existing-file filesystem config and stock SKU property policy (see [first build baseline](docs/first-build.md)).
+- [x] Select standard WLAN/OTA providers and isolate retained RETEU providers through normal Qualcomm namespace selection (see [provider selection](docs/provider-selection.md)).
 - [ ] Run the first actual crDroid build after operator approval. Resolve concrete remaining dependency, signing and policy errors from the build.
 
 ## Existing evidence

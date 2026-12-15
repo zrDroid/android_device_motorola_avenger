@@ -34,6 +34,18 @@ PRODUCT_PACKAGES += \
     android.hardware.health-service.qti_recovery \
     fastbootd
 
+# Standard WLAN providers, as in the original Marvel and Motorola common trees.
+# Their init scripts and VINTF fragments are owned by the source modules.
+PRODUCT_PACKAGES += \
+    android.hardware.wifi-service \
+    hostapd \
+    hostapd_cli \
+    wpa_supplicant \
+    libwifi-hal-ctrl \
+    libwifi-hal-qcom \
+    wpa_supplicant.conf \
+    checkpoint_gc
+
 # Standard ClearKey service; the separate stock Widevine and WFD DRM providers remain.
 $(call inherit-product, frameworks/av/drm/mediadrm/plugins/clearkey/service.mk)
 
