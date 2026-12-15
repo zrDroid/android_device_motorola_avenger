@@ -33,3 +33,18 @@ Raw entries by prefix: vendor 2362, system_ext 227, lib64 20, etc 3, odm 5, prod
 - [LineageOS extract-utils](https://github.com/LineageOS/android_tools_extract-utils/tree/lineage-24.0).
 
 The extraction scripts in this branch are the generator's standard Python skeleton with the corrected device name. They intentionally do not declare speculative fixups or platform dependencies. A curated proprietary-files.txt, actual board/product configuration and vendor generation are still outstanding. Do not build or flash from this scaffold.
+
+## Stock configuration follow-up
+
+Operator archive `marvel-stock-configs.tar.gz` SHA-256 `2fc7d24ebd13c067138b7ea8368ac85acde0fb774760ee0da3a7063b3e28927a`. It includes 12,907 distinct stock paths and 104 XML files; all 104 parse as XML (not a VINTF compatibility test).
+
+The stock `vendor/etc/fstab.qcom` exactly matches the old audited RETEU file (Git blob `98b102f75596470f7489cebfe655477117772db8`, SHA-256 `f0d400cffd42d66dd06a26a117709a03fde8f737c3d4fd10c20d4dae63006cfd`). Reuse it at `rootdir/etc/fstab.qcom` with its original license. The separate recovery, F2FS metadata/data, wrapped keys, firmware mounts, and six logical partitions are stock facts; no new filesystem policy is introduced.
+
+Stock VINTF:
+- `vendor/etc/vintf/manifest_volcano.xml` declares target level 8.
+- Four ODM manifests live under `vendor/odm/etc/vintf`: bn, bnes, dn, dnes. These encode SIM/radio and secure-element/StrongBox differences, so preserve SKU selection rather than combining all instances. Official roadstr uses ODM_MANIFEST_SKUS with per-SKU ODM_MANIFEST_*_FILES; use this as an integration reference.
+- The generator selected the manifest fragments and manifest_volcano but omitted the compatibility matrix. Keep the matrix as a reference until its build ownership is settled; do not install duplicate manifests blindly.
+
+Initial extraction staging: of 2,619 generator entries, 2,591 match exact paths in all_files.txt; 28 do not (five duplicate logical ODM paths; 23 unqualified system-side entries). Nine of the latter also have an already-listed vendor counterpart. Keep only the 2,591 exact entries for a first candidate extraction, not a finished production list. No automatic remapping of system libraries, no disabling ELF checks, and no speculative fixups. Explicitly review source-built interfaces, APK/APEX signing, RC/VINTF ownership, and omitted dependencies before integrating generated output. The first generation belongs in a separate staging checkout using matching extract-utils and its normal Android host prebuilts.
+
+This remains a non-buildable scaffold; no vendor generation or hardware validation has yet been performed.
