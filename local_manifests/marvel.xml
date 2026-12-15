@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Marvel clean-start staging manifest. Pin the vendor commit after import. -->
+<!-- Marvel clean-start integration. Vendor and boot inputs pinned; not yet build-validated. -->
 <manifest>
   <remote name="zrdroid-marvel-github" fetch="https://github.com/" />
   
   <project name="zrDroid/android_device_motorola_avenger" path="device/motorola/marvel"
            remote="zrdroid-marvel-github" revision="refs/heads/seventeen" />
   <project name="zrDroid/android_vendor_motorola_avenger" path="vendor/motorola/marvel"
-           remote="zrdroid-marvel-github" revision="refs/heads/seventeen" />
+           remote="zrdroid-marvel-github" revision="13c0b8fa290952d764462ad375e15cc9a8c8add1" upstream="refs/heads/seventeen" />
   <project name="LineageOS/android_hardware_motorola" path="hardware/motorola"
-           remote="zrdroid-marvel-github" revision="refs/heads/lineage-24.0" />
+           remote="zrdroid-marvel-github" revision="4fcb1704f4c7fbec704a16386c6f4dfc7c1583fa" upstream="refs/heads/lineage-24.0" />
 
   <!-- Sync the separately verified, fixed RETEU cohort. Never follow tip here.
        The builder needs read access to this private project. -->

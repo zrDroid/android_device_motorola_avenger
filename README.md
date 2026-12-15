@@ -12,12 +12,13 @@ Follow [AGENTS.md](AGENTS.md). This branch starts with a clean LineageOS-style e
 - [x] Generate a staging vendor tree using the existing crDroid Python extract-utils; eliminate internal duplicate names (see [v2 review](docs/vendor-extraction-v2.md)).
 - [x] Import the verified v2 extraction configuration and extend it for stock init and VINTF ownership; see [v3](docs/vendor-extraction-v3.md).
 - [x] Execute and verify V3 staging generation (1,812 unique modules; all 15 init copy rules).
-- [ ] Execute V4 extraction with stock shell scripts and selected source HAL ownership; integrate generated vendor output into the companion seventeen branch and resolve remaining providers, signing and installation ownership. See [HAL ownership](docs/hal-ownership.md).
+- [x] Execute V4 extraction and verify the imported companion vendor tree against all 2,655 candidate paths. See [vendor import](docs/vendor-import.md).
 - [x] Implement the RETEU boot/partition and first-stage recovery configuration using the pinned boot cohort; add VINTF SKU ownership configuration (see [boot integration](docs/boot-integration.md)).
 - [x] Select shared Motorola/Qualcomm boot, recovery health, ClearKey, OTA, mountpoints, telephony and base SELinux integration.
 - [ ] Reconcile the remaining HAL, init, device-specific SELinux, VINTF fragment and recovery service providers; verify the generated vendor configuration against the new ownership rules.
 - [x] Add minimal crDroid product registration, staging manifest, RETEU display overlays and selected stock properties/features.
-- [ ] Import the generated V4 vendor tree, pin its revision and reconcile remaining build dependencies before requesting first-build approval.
+- [x] Pin imported V4 vendor and Motorola hardware revisions in the local manifest.
+- [ ] Reconcile remaining source/ELF providers, signing, device-specific SELinux and filesystem ownership before requesting first-build approval.
 
 ## Existing evidence
 
