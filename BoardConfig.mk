@@ -157,5 +157,21 @@ BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT := true
 BOOT_SECURITY_PATCH := 2026-09-01
 VENDOR_SECURITY_PATCH := 2026-09-01
 
+# Shared Qualcomm and Motorola policy; no device-specific allow rules until reviewed.
+include device/qcom/sepolicy_vndr/SEPolicy.mk
+include hardware/motorola/sepolicy/qti/SEPolicy.mk
+
+# Qualcomm radio and WLAN integration used by the existing Motorola stack.
+ENABLE_VENDOR_RIL_SERVICE := true
+BOARD_WLAN_DEVICE := qcwcn
+BOARD_HOSTAPD_DRIVER := NL80211
+BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
+BOARD_WPA_SUPPLICANT_DRIVER := NL80211
+BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
+BOARD_WPA_SUPPLICANT_PRIVATE_LIB_EVENT := "ON"
+WIFI_DRIVER_STATE_CTRL_PARAM := "/dev/wlan"
+WIFI_DRIVER_STATE_OFF := "OFF"
+WIFI_DRIVER_STATE_ON := "ON"
+
 # Inherit generated vendor board definitions once the vendor import is present.
 include vendor/motorola/marvel/BoardConfigVendor.mk

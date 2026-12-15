@@ -204,8 +204,6 @@ vendor/lib64/vendor.qti.hardware.btconfigstore@1.0.so
 vendor/lib64/vendor.qti.hardware.btconfigstore@2.0.so
 
 # Boot
-vendor/bin/hw/android.hardware.boot-service.qti
-vendor/etc/init/android.hardware.boot-service.qti.rc
 vendor/lib64/libboot_control_qti.so
 vendor/lib64/librecovery_updater.so
 
@@ -840,10 +838,7 @@ vendor/lib64/vendor.qti.hardware.dpmservice@1.1.so;MODULE_SUFFIX=_vendor
 
 # DRM
 vendor/apex/com.google.android.widevine.nonupdatable.apex
-vendor/bin/hw/android.hardware.drm-service.clearkey
-vendor/etc/init/android.hardware.drm-service.clearkey.rc
 vendor/etc/init/android.hardware.drm@1.1-service.wfdhdcp.rc
-vendor/etc/vintf/manifest/android.hardware.drm-service.clearkey.xml
 vendor/etc/vintf/manifest/android.hardware.drm-service.xml
 vendor/lib64/mediacas/libclearkeycasplugin.so
 vendor/lib64/mediadrm/libdrmclearkeyplugin.so
@@ -2190,7 +2185,6 @@ vendor/etc/vintf/manifest/qspa/qspa-nav.xml
 vendor/etc/vintf/manifest/ImsRtpService-aidl.xml
 vendor/etc/vintf/manifest/atfwd-saidl.xml
 vendor/etc/vintf/manifest/bluetooth_audio.xml
-vendor/etc/vintf/manifest/boot-service.qti.xml
 vendor/etc/vintf/manifest/bttpi-saidl.xml
 vendor/etc/vintf/manifest/c2_manifest_vendor_audio.xml
 vendor/etc/vintf/manifest/com.motorola.hardware.camera.postprocess-impl.xml
@@ -2762,3 +2756,59 @@ vendor/etc/init/hw/init.qcom.rc
 vendor/etc/init/hw/init.qti.kernel.rc
 vendor/etc/init/hw/init.qti.ufs.rc
 vendor/etc/init/hw/init.target.rc
+
+# Stock shell scripts used by the hardware init chain
+vendor/bin/apanic_annotate.sh
+vendor/bin/apanic_copy.sh
+vendor/bin/apanic_save.sh
+vendor/bin/copy_qc_cert.sh
+vendor/bin/early_eth.sh
+vendor/bin/hardware_revisions.sh
+vendor/bin/init.class_main.sh
+vendor/bin/init.crda.sh
+vendor/bin/init.gbmods.sh
+vendor/bin/init.kernel.early_boot-memory.sh
+vendor/bin/init.kernel.post_boot-memory.sh
+vendor/bin/init.kernel.post_boot-volcano.sh
+vendor/bin/init.kernel.post_boot-volcano_2_2_1.sh
+vendor/bin/init.kernel.post_boot-volcano_3_2_1.sh
+vendor/bin/init.kernel.post_boot-volcano_3_3_1.sh
+vendor/bin/init.kernel.post_boot-volcano_4_2_1.sh
+vendor/bin/init.kernel.post_boot-volcano_4_3_0.sh
+vendor/bin/init.kernel.post_boot-volcano_default_4_3_1.sh
+vendor/bin/init.kernel.post_boot.sh
+vendor/bin/init.mdm.sh
+vendor/bin/init.mmi.block_perm.sh
+vendor/bin/init.mmi.boot.sh
+vendor/bin/init.mmi.cap.sh
+vendor/bin/init.mmi.display.sh
+vendor/bin/init.mmi.mdlog-getlogs.sh
+vendor/bin/init.mmi.shutdown.sh
+vendor/bin/init.mmi.touch.sh
+vendor/bin/init.mmi.usb.sh
+vendor/bin/init.mmi.wlan-getlogs.sh
+vendor/bin/init.oem.fingerprint2.sh
+vendor/bin/init.oem.hw.sh
+vendor/bin/init.qcom.class_core.sh
+vendor/bin/init.qcom.coex.sh
+vendor/bin/init.qcom.early_boot.sh
+vendor/bin/init.qcom.efs.sync.sh
+vendor/bin/init.qcom.post_boot.sh
+vendor/bin/init.qcom.sdio.sh
+vendor/bin/init.qcom.sensors.sh
+vendor/bin/init.qcom.sh
+vendor/bin/init.qti.display_boot.sh
+vendor/bin/init.qti.graphics.sh
+vendor/bin/init.qti.kernel.debug-volcano.sh
+vendor/bin/init.qti.kernel.debug.sh
+vendor/bin/init.qti.kernel.early_debug-volcano.sh
+vendor/bin/init.qti.kernel.early_debug.sh
+vendor/bin/init.qti.kernel.sh
+vendor/bin/init.qti.media.sh
+vendor/bin/init.qti.qcv.sh
+vendor/bin/init.qti.write.sh
+vendor/bin/mot_rkp_csr_extraction.sh
+vendor/bin/pstore_annotate.sh
+vendor/bin/qca6234-service.sh
+vendor/bin/system_dlkm_modprobe.sh
+vendor/bin/vendor_modprobe.sh
