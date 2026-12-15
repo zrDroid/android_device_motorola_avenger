@@ -9,7 +9,8 @@ Follow [AGENTS.md](AGENTS.md). This branch starts with a clean LineageOS-style e
 - [x] Download and extract XT2605-2 RETEU A171WEH.36-31 using Dumpyara (operator report).
 - [x] Generate an initial device scaffold using AOSPDTGen.
 - [ ] Reconcile the generated scaffold against existing Marvel and official LineageOS Motorola trees; see [generator review](docs/aospdtgen-review.md).
-- [ ] Generate the vendor tree using the matching LineageOS Python extract-utils; use the companion seventeen branch.
+- [x] Generate a staging vendor tree using the existing crDroid Python extract-utils; eliminate internal duplicate names (see [v2 review](docs/vendor-extraction-v2.md)).
+- [ ] Integrate the reviewed extraction configuration and vendor output into the companion seventeen branches; resolve external providers, signing and installation ownership.
 - [ ] Reuse existing HAL, VINTF, SELinux, recovery and SKU integration; use a matching stock boot cohort.
 - [ ] Make minimal crDroid product/manifest adaptations, then obtain approval for the first build and hardware test.
 
