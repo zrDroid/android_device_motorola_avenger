@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Additive to crDroid 17.0 and compatible with the regular land overlay.
+     XT2605-2 RETEU A171WEH.36-31 only. Replace older Marvel manifests. -->
+<manifest>
+  <remote name="zrdroid-marvel-github" fetch="https://github.com/" />
+  <!-- Follow this device draft branch; do not self-pin the manifest commit.
+       Keep the paired vendor review revision until the stack is approved. -->
+  <project name="zrDroid/android_device_motorola_avenger" path="device/motorola/marvel"
+           remote="zrdroid-marvel-github" revision="refs/heads/crdroid-17.0-bringup" />
+  <project name="zrDroid/android_vendor_motorola_avenger" path="vendor/motorola/marvel"
+           remote="zrdroid-marvel-github" revision="f852c8ee4eb3b3a1526087735df3cea7a0c79079"
+           upstream="refs/heads/crdroid-17.0-bringup" />
+  <project name="LineageOS/android_hardware_motorola" path="hardware/motorola"
+           remote="zrdroid-marvel-github" revision="refs/heads/lineage-24.0" />
+
+  <!-- Sync the separately verified, fixed RETEU cohort. Never follow tip here.
+       The builder needs read access to this private project. -->
+  <project name="zrDroid/android_kernel_motorola_marvel-prebuilt"
+           path="kernel/motorola/marvel-prebuilt" remote="zrdroid-marvel-github"
+           revision="e801fd6ef91e47fb3984f8ffc750e3b59933b0ff" upstream="refs/heads/reteu-a171weh.36-31"
+           clone-depth="1" />
+</manifest>

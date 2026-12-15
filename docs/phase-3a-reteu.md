@@ -7,33 +7,41 @@ builds. It targets the **XT2605-2 / marvel / RETEU A171WEH.36-31** evidence set.
 No source kernel, HAL substitution, API-level change, new BUILD_BROKEN setting,
 or changes to common ROM sources are part of 3A.
 
-## Prepare verified inputs (offline)
+## Use the synced RETEU boot set
+
+The Marvel manifest selects one audited prebuilt commit at
+`kernel/motorola/marvel-prebuilt`. The inputs used by BoardConfig are under
+its `reteu-a171weh.36-31/` directory. Normal builds require neither
+Motorola's CFC ZIP nor a Python firmware-preparation step. If inputs are
+missing, check the manifest and sync that project before `breakfast`.
+The repository is private: grant the builder account read access and use its
+normal Git credentials outside the manifest.
+
+The input/output pins and original source locator are unchanged in the
+[lock file](../tools/reteu-a171weh.36-31.json). For an independent check:
+from the prebuilt repo root compare `sha256sum SHA256SUMS` to
+`output_manifest_sha256` in the device lock, then run
+`( cd reteu-a171weh.36-31 && sha256sum --strict -c ../SHA256SUMS )`.
+The Git pin selects the tested tree; the `.verified` file alone does not
+prove the content. The separate device-side kernel header tarball is not
+part of this change. Do not initialize the old Evolution project list or
+add an SM7750 kernel source checkout.
+
+## Preparing a future cohort (maintainers only)
 
 From this device checkout, on a host with Python 3.11+, liblz4.so.1 and
 erofs-utils (fsck.erofs with extract support):
 
-    python3 tools/prepare-reteu.py /path/to/XT2605-2_MARVEL_RETEU_17_A171WEH.36-31_subsidy-DEFAULT_regulatory-DEFAULT_cid50_CFC.xml.zip
-    python3 tools/prepare-reteu.py --verify
+    python3 tools/prepare-reteu.py /path/to/stock-CFC.zip --output /path/to/staging
+    python3 tools/prepare-reteu.py --output /path/to/staging --verify
 
-The original mirror locator and exact input/output pins are in
-[the lock file](../tools/reteu-a171weh.36-31.json). You can also supply a directory
-with the five already extracted inputs by their lock-file names: boot.img,
-vendor_boot.img, dtbo.img, system_dlkm_a.img, vendor_dlkm_a.img. It must not be a
-directory from a different SKU or OTA. The script does not use a network, flash,
-compile, or change the donor ZIP. For ZIP input it reads the three boot members
-and only sparse members 22 and 25 for the two DLKM extents, checks the selected
-files against the pinned output hashes, and streams away unrelated data.
-No claim is made about a SHA-256 of the entire CFC ZIP.
-
-Generated files are atomically installed under ignored
-prebuilt/reteu-a171weh.36-31/. Do not commit the files. A separate path can be
-used for inspection with --output. Re-run --verify before using the assets.
-Do not start a build with the stale Evolution roomservice/build workflow:
-use a pinned crDroid 17.0 manifest, the device checkout at device/motorola/marvel
-and the agreed hardware/vendor checkouts. The checked-in older vendor-header
-tarball was not replaced or asserted equivalent to RETEU; test any actual
-source-HAL header consumer in the next phase. No obsolete SM7750 kernel source
-checkout is required.
+The current script accepts only the stock set in the current lock. For a
+firmware update, separately verify the new SKU, inputs, signatures and
+output hashes, and update the lock and the versioned directory as one
+reviewed change. A directory with the five exact locked images can be
+used in place of the CFC ZIP. Keep the validation tooling out of regular
+build hooks. Do not publish a new payload until its redistribution and
+corresponding-source obligations have been reviewed.
 
 ## Why these changes
 

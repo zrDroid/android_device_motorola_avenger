@@ -1,4 +1,3 @@
-# Fingerprint HAL permissions
-allow hal_fingerprint_default vendor_fingerprint_data_file:chr_file rw_file_perms;
-allow hal_fingerprint_default sysfs_graphics:file r_file_perms;
-allow hal_fingerprint_default uhid_device:chr_file rw_file_perms;
+# Retain the existing read-only subset of the stock graphics-node permissions.
+# Motorola's common policy provides fps_device and uhid_device access.
+allow hal_fingerprint_default vendor_sysfs_graphics:file r_file_perms;

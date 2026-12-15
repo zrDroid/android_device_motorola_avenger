@@ -151,3 +151,6 @@ ro.vendor.wifi.activity_timeout=100
 
 # Zygote
 ro.vendor.zygote=zygote64
+
+# Retained A171WEH.36-31 linker namespace contract.
+ro.vndk.version=34

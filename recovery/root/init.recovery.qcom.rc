@@ -1,20 +1,9 @@
-#
-# Motorola Edge 70 Fusion (marvel / volcano) Recovery Init
-#
-
-on early-init
-    mkdir /firmware 0771 system system
+# Motorola Edge 70 Fusion (marvel / volcano) recovery USB controller.
+# Set up DWC3 before the standard recovery mounts configfs on its fs trigger.
 
 on init
-    write /sys/class/backlight/panel0-backlight/brightness 200
     setprop sys.usb.configfs 1
-
-on boot
-    setprop sys.usb.config adb
-    # Recovery first-stage modules are already loaded in dependency order.
-    # Retain the touch probe as a fallback if the panel appears later.
-    exec u:r:recovery:s0 -- /system/bin/sh /system/bin/touch_probe
-
-    # Brightness permissions for OLED panel
-    chmod 0660 /sys/class/backlight/panel0-backlight/brightness
-    chown system system /sys/class/backlight/panel0-backlight/brightness
+    setprop sys.usb.controller ${ro.boot.usbcontroller}
+    wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode
+    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
+    wait /sys/class/udc/${ro.boot.usbcontroller} 1

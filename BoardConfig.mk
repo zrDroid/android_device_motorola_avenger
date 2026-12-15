@@ -6,17 +6,17 @@
 DEVICE_PATH := device/motorola/marvel
 
 # Build
+# The audited OEM vendor tree still stages raw ELF payloads through CopyFiles.
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
-BUILD_BROKEN_MISSING_REQUIRED_MODULES := true
-BUILD_BROKEN_DUP_RULES := true
-BUILD_BROKEN_PREBUILT_ELF_FILES := true
-BUILD_BROKEN_TREBLE_SYSPROP_NEVERALLOW := true
-BUILD_BROKEN_VENDOR_PROPERTY_NAMESPACE := true
 TARGET_USES_VULKAN := true
 TARGET_DISABLE_VIBRATOR := true
 
-# Board API Level
-BOARD_API_LEVEL_PROP_OVERRIDE := 202404
+# RETEU runs a frozen API-34 vendor with an API-36 product. On this
+# unlocked userdebug review build, present the measured current board API too.
+# AOSP deliberately prohibits using this test override for release builds.
+ifeq ($(TARGET_BUILD_VARIANT),userdebug)
+BOARD_API_LEVEL_PROP_OVERRIDE := 34
+endif
 
 # A/B & Virtual A/B
 AB_OTA_UPDATER := true
@@ -41,7 +41,7 @@ TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-2a-dotprod
 TARGET_CPU_ABI := arm64-v8a
 TARGET_CPU_VARIANT := generic
-TARGET_CPU_VARIANT_RUNTIME := oryon
+TARGET_CPU_VARIANT_RUNTIME := kryo300
 
 # Audio
 # Using prebuilt audio HAL from vendor partition
@@ -61,11 +61,11 @@ TARGET_CPU_VARIANT_RUNTIME := oryon
 
 # Bootloader & Assert Devices
 TARGET_BOOTLOADER_BOARD_NAME := marvel
-TARGET_OTA_ASSERT_DEVICE := marvel,marvel_g,XT2605,XT2605-1,XT2605-2,XT2605-3,XT2605-4
+TARGET_OTA_ASSERT_DEVICE := marvel,marvel_g,XT2605-2
 TARGET_NO_BOOTLOADER := true
 
-# Display (1220 x 2712 @ 144Hz)
-TARGET_SCREEN_DENSITY := 440
+# Display (1272 x 2772 @ 144Hz)
+TARGET_SCREEN_DENSITY := 450
 
 # Init boot
 BOARD_INIT_BOOT_HEADER_VERSION := 4
@@ -78,13 +78,13 @@ TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
 BOARD_VENDOR_QCOM_GPS_LOC_API_HARDWARE := default
 
 # Kernel (RETEU A171WEH.36-31 prebuilt GKI and matching DT)
-MARVEL_RETEU := $(DEVICE_PATH)/prebuilt/reteu-a171weh.36-31
+MARVEL_RETEU := kernel/motorola/marvel-prebuilt/reteu-a171weh.36-31
 MARVEL_RETEU_EARLY := $(MARVEL_RETEU)/vendor_boot
 MARVEL_RETEU_INPUTS := $(addprefix $(MARVEL_RETEU)/, \
     .verified kernel dtb/marvel.dtb dtbo.img vendor_dlkm.img system_dlkm.img \
     vendor_boot/modules.load vendor_boot/modules.load.recovery vendor_boot/modules.blocklist)
 ifneq ($(filter-out $(wildcard $(MARVEL_RETEU_INPUTS)),$(MARVEL_RETEU_INPUTS)),)
-$(error Missing RETEU boot assets. Run python3 $(DEVICE_PATH)/tools/prepare-reteu.py <stock CFC zip>)
+$(error Missing RETEU boot assets. Run repo sync kernel/motorola/marvel-prebuilt)
 endif
 
 BOARD_BOOT_HEADER_VERSION := 4
@@ -123,7 +123,7 @@ BOARD_BOOTCONFIG += \
 # Stock order and blocklist; AOSP regenerates dep/alias/softdep metadata.
 MARVEL_RETEU_EARLY_MODULES := $(sort $(wildcard $(MARVEL_RETEU_EARLY)/*.ko))
 ifneq ($(words $(MARVEL_RETEU_EARLY_MODULES)),294)
-$(error RETEU vendor boot requires exactly 294 modules; rerun prepare-reteu.py)
+$(error RETEU vendor boot requires exactly 294 modules; check the synced prebuilt commit)
 endif
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(MARVEL_RETEU_EARLY)/modules.load))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(MARVEL_RETEU_EARLY)/modules.blocklist
@@ -139,6 +139,14 @@ BOARD_USES_METADATA_PARTITION := true
 # Platform (Qualcomm Volcano)
 BOARD_USES_QCOM_HARDWARE := true
 TARGET_BOARD_PLATFORM := volcano
+
+# RETEU supplies the complete display runtime. Opt out of exporting the
+# sm8650 CAF install rules; keep the qualified Soong lookup for source clients.
+QCOM_SOONG_NAMESPACE :=
+override SOONG_CONFIG_qtidisplay_libdisplayconfig_qti_namespace := hardware/qcom-caf/sm8650
+
+# Keep the RETEU ipacm, config, init, private libraries and VINTF together.
+USE_DEVICE_SPECIFIC_DATA_IPA_CFG_MGR := true
 
 BOARD_ROOT_EXTRA_SYMLINKS := \
     /vendor/fsg:/fsg
@@ -186,26 +194,6 @@ TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
-TARGET_RECOVERY_DEVICE_DIRS += $(DEVICE_PATH)/recovery
-
-# TWRP / Custom Recovery Flags
-TW_THEME := portrait_hdpi
-TARGET_SCREEN_WIDTH := 1220
-TARGET_SCREEN_HEIGHT := 2712
-TARGET_SCREEN_DENSITY := 440
-TW_FRAMERATE := 144
-TW_NO_SCREEN_TIMEOUT := true
-TW_EXCLUDE_DEFAULT_USB_INIT := true
-TW_INCLUDE_FASTBOOTD := true
-TW_USE_MODEL_HARDWARE_ID_FOR_DEVICE_ID := true
-TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
-TW_MAX_BRIGHTNESS := 2047
-TW_DEFAULT_BRIGHTNESS := 1024
-TW_NO_HAPTICS := true
-TW_INCLUDE_CRYPTO := true
-TW_INCLUDE_CRYPTO_FBE := true
-TW_INCLUDE_FBE_METADATA_DECRYPT := true
-TW_USE_FSCRYPT_POLICY := 2
 
 # The bootloader prepends recovery before vendor_boot. Keep one owner of
 # /lib/modules and its metadata; a second copy in recovery can be overwritten.
@@ -214,7 +202,7 @@ MARVEL_RECOVERY_LOAD := mmi_annotate.ko mmi_info.ko mmi_relay.ko mmi_stow.ko \
     sensors_class.ko touchscreen_mmi.ko goodix_brl_mmi.ko goodix_fod_mmi.ko rbs_fod_mmi.ko
 MARVEL_RECOVERY_MODULES := $(addprefix $(MARVEL_RETEU)/recovery/,$(MARVEL_RECOVERY_LOAD))
 ifneq ($(filter-out $(wildcard $(MARVEL_RECOVERY_MODULES)),$(MARVEL_RECOVERY_MODULES)),)
-$(error Missing RETEU recovery modules; rerun prepare-reteu.py)
+$(error Missing RETEU recovery modules; check the synced prebuilt commit)
 endif
 BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(MARVEL_RETEU_EARLY_MODULES) $(MARVEL_RECOVERY_MODULES)
@@ -224,11 +212,9 @@ BOOT_KERNEL_MODULES := $(MARVEL_RETEU_RECOVERY_LOAD)
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true
 
-# SELinux
--include device/qcom/sepolicy_vndr/SEPolicy.mk
--include device/evolution/sepolicy/libperfmgr/sepolicy.mk
-# Note: device/lineage/sepolicy is redundant when building Evolution X
--include hardware/motorola/sepolicy/qti/SEPolicy.mk
+# Generate enforcing policy from the crDroid/QTI Volcano and Motorola sources.
+include device/qcom/sepolicy_vndr/SEPolicy.mk
+include hardware/motorola/sepolicy/qti/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
 # Development AVB profile for an unlocked device (same convention as Motorola crDroid).
@@ -256,7 +242,6 @@ WIFI_DRIVER_STATE_ON := "ON"
 WIFI_FEATURE_HOSTAPD_11AX := true
 WIFI_HIDL_FEATURE_AWARE := true
 WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
-WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 
 # Security patches of the pinned boot input and RETEU vendor baseline
@@ -264,7 +249,7 @@ BOOT_SECURITY_PATCH := 2026-09-01
 VENDOR_SECURITY_PATCH := 2026-09-01
 
 # Inherit proprietary vendor configs
--include vendor/motorola/marvel/BoardConfigVendor.mk
+include vendor/motorola/marvel/BoardConfigVendor.mk
 
 
 # Keep vendor and DLKM hashtree descriptors in the ROM parent, not a chained

@@ -4,27 +4,11 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <compatibility-matrix version="9.0" type="framework">
-    <!-- Roadstr's vendor-side bridge for the SystemUI UDFPS HBM request. -->
-    <hal format="aidl" optional="true">
-        <name>vendor.lineage.biometrics.udfps</name>
-        <version>1</version>
-        <interface>
-            <name>IUdfpsHbm</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="hidl" optional="true">
-        <name>vendor.qti.hardware.qccsyshal</name>
-        <transport>hwbinder</transport>
-        <version>1.2</version>
-        <interface>
-            <name>IQccsyshal</name>
-            <instance>qccsyshal</instance>
-        </interface>
-    </hal>
+    <!-- Marvel-specific RETEU extension instances. Standard graphics are
+         declared by FCM 8; shared extensions remain in the common matrices. -->
     <hal format="aidl" optional="true">
         <name>com.motorola.hardware.display.panel</name>
-        <version>2</version>
+        <version>1</version>
         <interface>
             <name>IDisplayPanel</name>
             <instance>default</instance>
@@ -35,14 +19,6 @@
         <version>3</version>
         <interface>
             <name>IMotTouch</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="aidl" optional="true">
-        <name>com.motorola.hardware.ifaa</name>
-        <version>1</version>
-        <interface>
-            <name>IIFAADevice</name>
             <instance>default</instance>
         </interface>
     </hal>
@@ -64,7 +40,7 @@
     </hal>
     <hal format="aidl" optional="true">
         <name>motorola.hardware.health</name>
-        <version>1</version>
+        <version>2</version>
         <interface>
             <name>IMotoHealth</name>
             <instance>default</instance>
@@ -75,26 +51,6 @@
         <version>1</version>
         <interface>
             <name>IMotStorage</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="aidl" optional="true">
-        <name>motorola.hardware.lpsensing</name>
-        <version>1</version>
-        <interface>
-            <name>ILpSensing</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="aidl" optional="true">
-        <name>motorola.hardware.power</name>
-        <version>1-2</version>
-        <interface>
-            <name>IMdpfExt</name>
-            <instance>default</instance>
-        </interface>
-        <interface>
-            <name>IPowerExt</name>
             <instance>default</instance>
         </interface>
     </hal>
@@ -115,22 +71,6 @@
         </interface>
     </hal>
     <hal format="aidl" optional="true">
-        <name>motorola.hardware.wireless.wlc</name>
-        <version>1</version>
-        <interface>
-            <name>IMotWlc</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="aidl" optional="true">
-        <name>vendor.arcsoft.hardware.camera.postproc</name>
-        <version>2</version>
-        <interface>
-            <name>IPostProcService</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="aidl" optional="true">
         <name>vendor.dolby.dms</name>
         <version>1</version>
         <interface>
@@ -138,37 +78,27 @@
             <instance>default</instance>
         </interface>
     </hal>
-    <hal format="aidl" optional="true">
+    <hal format="hidl" optional="true">
         <name>vendor.zuialarm.hardware.alarm</name>
-        <version>1</version>
+        <version>1.0</version>
         <interface>
             <name>IAlarm</name>
             <instance>default</instance>
         </interface>
     </hal>
     <hal format="aidl" optional="true">
-        <name>android.hardware.graphics.composer3</name>
-        <version>1-3</version>
+        <name>com.motorola.thermalstatus</name>
+        <version>1</version>
         <interface>
-            <name>IComposer</name>
+            <name>IThermalStatus</name>
             <instance>default</instance>
         </interface>
     </hal>
     <hal format="hidl" optional="true">
-        <name>android.hardware.graphics.mapper</name>
-        <transport>hwbinder</transport>
-        <version>4.0</version>
+        <name>motorola.hardware.input</name>
+        <version>1.1</version>
         <interface>
-            <name>IMapper</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="hidl" optional="true">
-        <name>vendor.qti.hardware.display.mapper</name>
-        <transport>hwbinder</transport>
-        <version>4.0</version>
-        <interface>
-            <name>IQtiMapper</name>
+            <name>IMotInput</name>
             <instance>default</instance>
         </interface>
     </hal>
