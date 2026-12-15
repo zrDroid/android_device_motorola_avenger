@@ -1,0 +1,46 @@
+{
+  "archive": {
+    "url": "https://mirrors.lolinet.com/firmware/lenomola/2026/marvel/official/RETEU/XT2605-2_MARVEL_RETEU_17_A171WEH.36-31_subsidy-DEFAULT_regulatory-DEFAULT_cid50_CFC.xml.zip",
+    "bytes": 10432646778
+  },
+  "inputs": {
+    "boot.img": {
+      "bytes": 100663296,
+      "sha256": "b864e8d03f0dc73e9fb7cd1a6f38993935cd6e0c0ee5a44ff38ffe95b7a91d60"
+    },
+    "vendor_boot.img": {
+      "bytes": 100663296,
+      "sha256": "ed7508888d292c98bc5eacb708818706626340adc7e70f475f2b4ca95b65306a"
+    },
+    "dtbo.img": {
+      "bytes": 34603008,
+      "sha256": "17e45e5f4088270496e5babb7b717bf19bcda6cabb7a4e10812026c0688bc8f5"
+    },
+    "system_dlkm_a.img": {
+      "member": "super.img_sparsechunk.22",
+      "crc32": "c073ce81",
+      "offset": 10662969344,
+      "bytes": 11857920,
+      "sha256": "bda68f9fb55bd03d44c7be8c9dfdb82477aba2ba9f70d5fa8872786af78cf172"
+    },
+    "vendor_dlkm_a.img": {
+      "member": "super.img_sparsechunk.25",
+      "crc32": "734352bd",
+      "offset": 12398362624,
+      "bytes": 24858624,
+      "sha256": "9a7b86a0d21ce44ba049ccea8cccb7fb4d62948654f93eb58f6fa195ec4137b9"
+    }
+  },
+  "recovery_modules": [
+    "mmi_annotate.ko",
+    "mmi_info.ko",
+    "mmi_relay.ko",
+    "mmi_stow.ko",
+    "sensors_class.ko",
+    "touchscreen_mmi.ko",
+    "goodix_brl_mmi.ko",
+    "goodix_fod_mmi.ko",
+    "rbs_fod_mmi.ko"
+  ],
+  "output_manifest_sha256": "331dabe33101345c5d6e7cc162ae17886a53ac734ea24c49226aa9f9b5cbb9f4"
+}

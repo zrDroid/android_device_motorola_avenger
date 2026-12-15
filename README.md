@@ -11,7 +11,8 @@ Follow [AGENTS.md](AGENTS.md). This branch starts with a clean LineageOS-style e
 - [ ] Reconcile the generated scaffold against existing Marvel and official LineageOS Motorola trees; see [generator review](docs/aospdtgen-review.md).
 - [x] Generate a staging vendor tree using the existing crDroid Python extract-utils; eliminate internal duplicate names (see [v2 review](docs/vendor-extraction-v2.md)).
 - [ ] Integrate the reviewed extraction configuration and vendor output into the companion seventeen branches; resolve external providers, signing and installation ownership.
-- [ ] Reuse existing HAL, VINTF, SELinux, recovery and SKU integration; use a matching stock boot cohort.
+- [x] Implement the RETEU boot/partition and first-stage recovery configuration using the pinned boot cohort; add VINTF SKU ownership configuration (see [boot integration](docs/boot-integration.md)).
+- [ ] Integrate the remaining HAL, init, SELinux, VINTF fragment and recovery service providers; verify the generated vendor configuration against the new ownership rules.
 - [ ] Make minimal crDroid product/manifest adaptations, then obtain approval for the first build and hardware test.
 
 ## Existing evidence

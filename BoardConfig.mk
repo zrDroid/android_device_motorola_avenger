@@ -1,0 +1,161 @@
+#
+# Copyright (C) 2026 The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+DEVICE_PATH := device/motorola/marvel
+
+# A/B & Virtual A/B
+AB_OTA_UPDATER := true
+
+AB_OTA_PARTITIONS += \
+    boot \
+    dtbo \
+    init_boot \
+    product \
+    recovery \
+    system \
+    system_dlkm \
+    system_ext \
+    vbmeta \
+    vbmeta_system \
+    vendor \
+    vendor_dlkm \
+    vendor_boot
+
+# Architecture
+TARGET_ARCH := arm64
+TARGET_ARCH_VARIANT := armv8-2a-dotprod
+TARGET_CPU_ABI := arm64-v8a
+TARGET_CPU_VARIANT := generic
+TARGET_CPU_VARIANT_RUNTIME := kryo300
+
+# Bootloader & Assert Devices
+TARGET_BOOTLOADER_BOARD_NAME := marvel
+TARGET_OTA_ASSERT_DEVICE := marvel,marvel_g,XT2605-2
+TARGET_NO_BOOTLOADER := true
+
+# Display (1272 x 2772 @ 144Hz)
+TARGET_SCREEN_DENSITY := 450
+
+# Init boot
+BOARD_INIT_BOOT_HEADER_VERSION := 4
+BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
+
+# Kernel (RETEU A171WEH.36-31 prebuilt GKI and matching DT)
+MARVEL_RETEU := kernel/motorola/marvel-prebuilt/reteu-a171weh.36-31
+MARVEL_RETEU_EARLY := $(MARVEL_RETEU)/vendor_boot
+BOARD_BOOT_HEADER_VERSION := 4
+BOARD_KERNEL_BASE := 0x00000000
+BOARD_KERNEL_PAGESIZE := 4096
+BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
+BOARD_RAMDISK_USE_LZ4 := true
+BOARD_USES_GENERIC_KERNEL_IMAGE := true
+TARGET_KERNEL_VERSION := 6.1
+TARGET_PREBUILT_KERNEL := $(MARVEL_RETEU)/kernel
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+BOARD_PREBUILT_DTBIMAGE_DIR := $(MARVEL_RETEU)/dtb
+BOARD_PREBUILT_DTBOIMAGE := $(MARVEL_RETEU)/dtbo.img
+
+# Stock vendor_boot cmdline; mkbootimg supplies its bootconfig token.
+BOARD_KERNEL_CMDLINE += \
+    video=vfb:640x400,bpp=32,memsize=3072000 \
+    nosoftlockup \
+    pstore.compress=none \
+    page_pinner=on \
+    printk.devkmsg=on \
+    mem.enable_mglru=1 \
+    firmware_class.path=/vendor/firmware_mnt/image
+
+BOARD_BOOTCONFIG += \
+    androidboot.hardware=qcom \
+    androidboot.memcg=1 \
+    androidboot.usbcontroller=a600000.dwc3 \
+    androidboot.load_modules_parallel=true \
+    androidboot.hypervisor.protected_vm.supported=false \
+    androidboot.vendor.qspa=true \
+    androidboot.console=0
+
+# Stock order and blocklist; AOSP regenerates dep/alias/softdep metadata.
+MARVEL_RETEU_EARLY_MODULES := $(sort $(wildcard $(MARVEL_RETEU_EARLY)/*.ko))
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(MARVEL_RETEU_EARLY)/modules.load))
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(MARVEL_RETEU_EARLY)/modules.blocklist
+MARVEL_RETEU_RECOVERY_LOAD := $(strip $(shell cat $(MARVEL_RETEU_EARLY)/modules.load.recovery))
+
+# Preserve vendor/system DLKM trees, load metadata, signatures and AVB descriptors.
+BOARD_PREBUILT_VENDOR_DLKMIMAGE := $(MARVEL_RETEU)/vendor_dlkm.img
+BOARD_PREBUILT_SYSTEM_DLKMIMAGE := $(MARVEL_RETEU)/system_dlkm.img
+
+# Metadata
+BOARD_USES_METADATA_PARTITION := true
+
+# Platform (Qualcomm Volcano)
+BOARD_USES_QCOM_HARDWARE := true
+TARGET_BOARD_PLATFORM := volcano
+
+# Dynamic Partitions
+-include vendor/lineage/config/BoardConfigReservedSize.mk
+BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
+BOARD_DTBOIMG_PARTITION_SIZE := 34603008
+BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 8388608
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 134217728
+BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 100663296
+BOARD_BUILD_VENDOR_RAMDISK_IMAGE := true
+
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_SUPER_PARTITION_SIZE := 23622320128
+# Keep the existing smaller virtual-A/B budget; the GPT size is not a group budget.
+BOARD_MOT_DP_GROUP_PARTITION_LIST := product system system_ext vendor vendor_dlkm system_dlkm
+BOARD_SUPER_PARTITION_GROUPS := mot_dp_group
+BOARD_MOT_DP_GROUP_SIZE := 21470642176
+BOARD_FLASH_BLOCK_SIZE := 262144
+
+TARGET_COPY_OUT_ODM := vendor/odm
+TARGET_COPY_OUT_PRODUCT := product
+TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
+TARGET_COPY_OUT_SYSTEM_EXT := system_ext
+TARGET_COPY_OUT_VENDOR := vendor
+TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
+
+# Recovery
+# Dedicated A/B recovery, as on RETEU: take the GKI from boot.
+BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
+TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+TARGET_USERIMAGES_USE_EXT4 := true
+TARGET_USERIMAGES_USE_F2FS := true
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
+
+# The bootloader prepends recovery before vendor_boot. Keep one owner of
+# /lib/modules and its metadata; a second copy in recovery can be overwritten.
+# The additional touch/input modules are selected only by modules.load.recovery.
+MARVEL_RECOVERY_LOAD := mmi_annotate.ko mmi_info.ko mmi_relay.ko mmi_stow.ko \
+    sensors_class.ko touchscreen_mmi.ko goodix_brl_mmi.ko goodix_fod_mmi.ko rbs_fod_mmi.ko
+MARVEL_RECOVERY_MODULES := $(addprefix $(MARVEL_RETEU)/recovery/,$(MARVEL_RECOVERY_LOAD))
+BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(MARVEL_RETEU_EARLY_MODULES) $(MARVEL_RECOVERY_MODULES)
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(MARVEL_RETEU_RECOVERY_LOAD) $(MARVEL_RECOVERY_LOAD)
+BOOT_KERNEL_MODULES := $(MARVEL_RETEU_RECOVERY_LOAD)
+
+# Development AVB profile for an unlocked device (same convention as Motorola crDroid).
+# Build a ROM-owned vbmeta; do not reuse the stock signed parent.
+BOARD_AVB_ENABLE := true
+BOARD_AVB_ROLLBACK_INDEX := 9
+BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
+BOARD_AVB_VBMETA_SYSTEM := system system_ext product
+BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
+BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
+BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
+BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT := true
+
+# Security patches of the pinned boot input and RETEU vendor baseline
+BOOT_SECURITY_PATCH := 2026-09-01
+VENDOR_SECURITY_PATCH := 2026-09-01
+
+# Inherit generated vendor board definitions once the vendor import is present.
+include vendor/motorola/marvel/BoardConfigVendor.mk
