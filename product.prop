@@ -1,0 +1,2 @@
+# Stock RETEU telephony defaults.
+ro.telephony.default_network=26,26

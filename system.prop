@@ -1,0 +1,2 @@
+# Stock Qualcomm camera topology selection.
+ro.vendor.qti.va_aosp.support=1

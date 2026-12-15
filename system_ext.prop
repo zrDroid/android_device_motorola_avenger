@@ -1,0 +1,2 @@
+# Stock Qualcomm audio HAL vendor extension.
+ro.audio.ihaladaptervendorextension_enabled=true

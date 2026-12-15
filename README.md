@@ -16,7 +16,8 @@ Follow [AGENTS.md](AGENTS.md). This branch starts with a clean LineageOS-style e
 - [x] Implement the RETEU boot/partition and first-stage recovery configuration using the pinned boot cohort; add VINTF SKU ownership configuration (see [boot integration](docs/boot-integration.md)).
 - [x] Select shared Motorola/Qualcomm boot, recovery health, ClearKey, OTA, mountpoints, telephony and base SELinux integration.
 - [ ] Reconcile the remaining HAL, init, device-specific SELinux, VINTF fragment and recovery service providers; verify the generated vendor configuration against the new ownership rules.
-- [ ] Make minimal crDroid product/manifest adaptations, then obtain approval for the first build and hardware test.
+- [x] Add minimal crDroid product registration, staging manifest, RETEU display overlays and selected stock properties/features.
+- [ ] Import the generated V4 vendor tree, pin its revision and reconcile remaining build dependencies before requesting first-build approval.
 
 ## Existing evidence
 
