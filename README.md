@@ -2,12 +2,13 @@
 
 Target: Motorola Edge 70 Fusion family (marvel), initial hardware validation on XT2605-2 RETEU (Power).
 
-Follow [AGENTS.md](AGENTS.md). This branch deliberately starts with documentation only. The previous bring-up remains available on [crdroid-17.0-bringup](https://github.com/zrDroid/android_device_motorola_avenger/tree/crdroid-17.0-bringup).
+Follow [AGENTS.md](AGENTS.md). This branch starts with a clean LineageOS-style extraction scaffold. It is not yet a buildable product. The previous bring-up remains available on [crdroid-17.0-bringup](https://github.com/zrDroid/android_device_motorola_avenger/tree/crdroid-17.0-bringup).
 
 ## Bring-up checklist
 
-- [ ] Select and obtain the exact stock firmware; reuse available verified inputs where they match.
-- [ ] Generate a device scaffold using standard tools; compare against existing Marvel and official LineageOS Motorola trees.
+- [x] Download and extract XT2605-2 RETEU A171WEH.36-31 using Dumpyara (operator report).
+- [x] Generate an initial device scaffold using AOSPDTGen.
+- [ ] Reconcile the generated scaffold against existing Marvel and official LineageOS Motorola trees; see [generator review](docs/aospdtgen-review.md).
 - [ ] Generate the vendor tree using the matching LineageOS Python extract-utils; use the companion seventeen branch.
 - [ ] Reuse existing HAL, VINTF, SELinux, recovery and SKU integration; use a matching stock boot cohort.
 - [ ] Make minimal crDroid product/manifest adaptations, then obtain approval for the first build and hardware test.
